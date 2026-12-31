@@ -20,7 +20,7 @@ export const ROUTES: { id: RouteId; path: string; label: string; group: "eco" | 
   { id: "home", path: "/", label: "الرئيسية", group: "eco" },
   { id: "bot", path: "/bot", label: "بوت واتساب", group: "eco" },
   { id: "games", path: "/games", label: "الألعاب", group: "eco" },
-  { id: "anime", path: "/anime", label: "MUSASHI ANIME", group: "eco" },
+  { id: "anime", path: "/anime", label: "أنمي موساشي", group: "eco" },
   { id: "manga", path: "/manga", label: "المانجا", group: "eco" },
   { id: "host", path: "/host", label: "الاستضافة", group: "eco" },
   { id: "dashboard", path: "/dashboard", label: "لوحة التحكم", group: "bot" },

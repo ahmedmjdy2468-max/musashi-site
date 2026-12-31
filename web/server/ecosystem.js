@@ -18,7 +18,7 @@ const SERVICES = [
     id: "anime",
     pathKey: "animePath",
     fallback: "/anime",
-    title: "MUSASHI ANIME",
+    title: "أنمي موساشي",
     summary: "أخبار الأنمي، الموسم، جدول البث، والبحث. المحتوى التحريري من الإدارة فقط.",
   },
   {

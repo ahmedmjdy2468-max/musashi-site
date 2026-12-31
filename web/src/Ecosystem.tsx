@@ -15,7 +15,7 @@ type Service = {
 const FALLBACK: Service[] = [
   { id: "bot", title: "بوت واتساب", summary: "تنصيب البوت الفرعي برقم واتساب، ثم لوحة التحكم والأوامر.", href: "/bot", status: "available", statusLabel: "متاح على هذا الموقع" },
   { id: "games", title: "الألعاب", summary: "قتالات العشائر والغاتشا والأسلحة وعملة المون على صفحة واحدة.", href: "/games", status: "unavailable", statusLabel: "جارٍ التحقق…" },
-  { id: "anime", title: "MUSASHI ANIME", summary: "أخبار الأنمي، الموسم، جدول البث، والبحث. المحتوى التحريري من الإدارة فقط.", href: "/anime", status: "unavailable", statusLabel: "جارٍ التحقق…" },
+  { id: "anime", title: "أنمي موساشي", summary: "أخبار الأنمي، الموسم، جدول البث، والبحث. المحتوى التحريري من الإدارة فقط.", href: "/anime", status: "unavailable", statusLabel: "جارٍ التحقق…" },
   { id: "manga", title: "المانجا", summary: "قراءة المانجا من الموقع، مع تطبيق أندرويد يفتح الخدمة نفسها.", href: "/manga", status: "unavailable", statusLabel: "جارٍ التحقق…" },
   { id: "host", title: "منصة الاستضافة", summary: "لوحة خاصة لتشغيل المواقع والبوتات. التسجيل العام مغلق.", href: "/host", status: "private", statusLabel: "خاصة — بلا تسجيل عام" },
 ];
@@ -55,7 +55,7 @@ export function HomePage() {
         <div className="mu-hero-copy">
           <div className="mu-eyebrow">MUSASHI</div>
           <h1>منظومة واحدة، بخمس خدمات واضحة.</h1>
-          <p>بوت واتساب، الألعاب، MUSASHI ANIME، المانجا، ومنصة الاستضافة. كل خدمة لها صفحة قصيرة، والحالة المعروضة حقيقية.</p>
+          <p>بوت واتساب، الألعاب، الأنمي، المانجا، ومنصة الاستضافة. كل خدمة لها صفحة قصيرة، والحالة المعروضة حقيقية.</p>
           <div className="mu-hero-actions">
             <a className="mu-btn-primary" href="/bot" onClick={(e) => { e.preventDefault(); go("/bot"); }}>ابدأ ببوت واتساب</a>
             <a className="mu-btn-secondary" href="/license" onClick={(e) => { e.preventDefault(); go("/license"); }}>الترخيص والنسبة</a>

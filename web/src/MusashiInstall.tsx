@@ -1,11 +1,33 @@
-import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
 import "./musashi.css";
 import { useOwner } from "./useOwner";
-import { ConnectPanel, SiteStats, installSteps, DashboardPage, CommandsPage, GroupChatPage, ComplaintsPage, DevChatPage, ChannelPage, DevConsolePage } from "./pages";
-import { Assistant } from "./Assistant";
 import { HomePage, HostPage, LicensePage, SiteFooter } from "./Ecosystem";
 import { ServiceDetailPage } from "./ServicePages";
 import { go, pathFor, routeFromLocation, ROUTES, type RouteId } from "./routes";
+
+const Assistant = lazy(() => import("./Assistant").then((mod) => ({ default: mod.Assistant })));
+const ConnectPanel = lazy(() => import("./pages").then((mod) => ({ default: mod.ConnectPanel })));
+const SiteStats = lazy(() => import("./pages").then((mod) => ({ default: mod.SiteStats })));
+const DashboardPage = lazy(() => import("./pages").then((mod) => ({ default: mod.DashboardPage })));
+const CommandsPage = lazy(() => import("./pages").then((mod) => ({ default: mod.CommandsPage })));
+const GroupChatPage = lazy(() => import("./pages").then((mod) => ({ default: mod.GroupChatPage })));
+const ComplaintsPage = lazy(() => import("./pages").then((mod) => ({ default: mod.ComplaintsPage })));
+const DevChatPage = lazy(() => import("./pages").then((mod) => ({ default: mod.DevChatPage })));
+const ChannelPage = lazy(() => import("./pages").then((mod) => ({ default: mod.ChannelPage })));
+const DevConsolePage = lazy(() => import("./pages").then((mod) => ({ default: mod.DevConsolePage })));
+
+function PageFallback() {
+  return <p className="mu-small-print" role="status">جارٍ التحميل…</p>;
+}
+
+const installSteps = (
+  <div className="mu-step-list">
+    <div className="mu-step"><span className="mu-step-index">1</span><span>افتح واتساب على الهاتف الذي أدخلت رقمه.</span></div>
+    <div className="mu-step"><span className="mu-step-index">2</span><span>اذهب إلى <b>الأجهزة المرتبطة</b> من الإعدادات أو قائمة ⋮.</span></div>
+    <div className="mu-step"><span className="mu-step-index">3</span><span>اضغط <b>ربط جهاز</b> ثم <b>الربط برقم الهاتف بدلاً من ذلك</b>.</span></div>
+    <div className="mu-step"><span className="mu-step-index">4</span><span>أدخل <b>رمز الإقران</b> الظاهر في الموقع (8 حروف/أرقام).</span></div>
+  </div>
+);
 
 const palettes = [
   { id: "jade", label: "يشم", color: "#3dbe74", wash: "#1f9d55" },
@@ -181,6 +203,7 @@ export function MusashiInstall() {
             </div>
           </header>
 
+          <Suspense fallback={<PageFallback />}>
           {route === "home" && <HomePage />}
           {route === "games" && <ServiceDetailPage id="games" />}
           {route === "anime" && <ServiceDetailPage id="anime" />}
@@ -274,6 +297,7 @@ export function MusashiInstall() {
           )}
 
           {route === "devConsole" && <DevConsolePage owner={owner} goTo={nav} toast={showToast} />}
+          </Suspense>
           <SiteFooter />
         </main>
       </div>
@@ -288,7 +312,7 @@ export function MusashiInstall() {
       </nav>
 
       {toast && <div className="mu-toast" role="status">{toast}</div>}
-      <Assistant />
+      <Suspense fallback={null}><Assistant /></Suspense>
     </div>
   );
 }

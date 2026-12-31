@@ -1,5 +1,6 @@
 :root { color-scheme: dark; }
 html, body, #root { margin: 0; max-width: 100%; overflow-x: clip; }
+html { scroll-padding-bottom: 24px; }
 img, svg, video { max-width: 100%; height: auto; }
 
 .mu {
@@ -154,7 +155,7 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-eco-card { padding: 18px; min-width: 0; }
 .mu-eco-card p { margin: 8px 0 0; color: var(--muted); line-height: 1.8; }
 .mu-eco-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-.mu-eco-top h2 { margin: 0; font-size: 20px; min-width: 0; line-height: 1.45; }
+.mu-eco-top h2 { margin: 0; font-size: clamp(17px, 2.2vw, 20px); min-width: 0; line-height: 1.45; }
 .mu-status { flex: none; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; white-space: normal; }
 .mu-status-available { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
 .mu-status-unavailable { color: var(--warning); }
@@ -162,6 +163,7 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-plain-list { margin: 0; padding-inline-start: 18px; color: var(--muted); line-height: 2; }
 .mu-hero-service { margin-bottom: 14px; }
 .mu-service-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+.mu-service-meta span { min-width: 0; }
 .mu-feature-grid, .mu-empty-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
 .mu-feature-card { padding: 16px; min-width: 0; }
 .mu-feature-card h2 { margin: 0 0 8px; font-size: 17px; }
@@ -191,6 +193,8 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-callout { border-right: 3px solid var(--accent); background: var(--accent-wash); color: var(--muted); }
 
 .mu-code-slot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 60px; margin-top: 10px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: 12px; background: var(--accent-wash); }
+.mu-code-slot strong, .mu-code-slot small { display: block; }
+.mu-code-slot small { margin-top: 4px; color: var(--muted); line-height: 1.6; }
 .mu-code-value { font-size: 22px; letter-spacing: .12em; color: var(--faint); }
 .mu-code-slot.live .mu-code-value { color: var(--accent); }
 .mu-state-banner { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-soft); }
@@ -303,6 +307,7 @@ img, svg, video { max-width: 100%; height: auto; }
   .mu-sidebar.open { transform: translateX(0); }
   .mu-drawer-backdrop { display: block; position: fixed; inset: 0; z-index: 41; border: 0; background: rgba(8,12,10,.54); opacity: 0; pointer-events: none; }
   .mu-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  html { scroll-padding-bottom: 168px; }
   .mu-main { padding: 0 16px 168px; }
   .mu.drawer-open .mu-bottom-nav, .mu.drawer-open .mu-ai-fab { visibility: hidden; pointer-events: none; }
   .mu-menu-button { display: grid; }
@@ -323,15 +328,17 @@ img, svg, video { max-width: 100%; height: auto; }
   .mu-ai-fab, .mu-ai-panel { bottom: 84px; }
   .mu-ai-fab { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%; }
   .mu-ai-fab-label { display: none; }
-  .mu-footer { padding-bottom: 72px; }
+  .mu-footer { flex-direction: column; align-items: flex-start; padding-bottom: 88px; padding-inline-end: 58px; }
+  .mu-service-meta { flex-direction: column; align-items: flex-start; }
   .mu-hero-actions, .mu-eco-card .mu-hero-actions, .mu-code-slot, .mu-step-list { padding-inline-end: 60px; }
-  .mu-feature-card, .mu-empty, .mu-eco-card, .mu-panel-inner, .mu-service-meta { padding-inline-end: 58px; }
+  .mu-feature-card, .mu-empty, .mu-eco-card, .mu-panel-inner, .mu-service-meta, .mu-stat { padding-inline-end: 58px; }
+  .mu-panel-inner .mu-small-print, .mu-connect-card, #mu-connect-card { padding-bottom: 8px; }
   .mu-ai-panel { left: 12px; right: 12px; width: auto; }
 }
 
 @media (max-width: 430px) {
   .mu-main { padding-inline: 12px; }
-  .mu-hero-copy, .mu-panel-inner { padding: 16px; }
+  .mu-hero-copy, .mu-panel-inner { padding: 16px; padding-inline-end: 58px; }
   .mu-phone-wrap, .mu-chat-compose, .mu-password-row { grid-template-columns: 1fr; flex-direction: column; }
   .mu-btn-primary, .mu-btn-secondary, .mu-btn-disabled, .mu-phone-wrap .mu-btn-primary { width: 100%; }
   .mu-palette-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
