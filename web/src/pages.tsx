@@ -333,7 +333,7 @@ export function GroupChatPage() {
           <label className="mu-field-label" htmlFor="mu-chat-name">اسمك (2–24 حرفاً)</label>
           <input className="mu-phone-input" id="mu-chat-name" maxLength={24} value={name} onChange={(e) => setName(e.currentTarget.value)} required />
           <label className="mu-field-label" htmlFor="mu-chat-av">صورة (اختيارية)</label>
-          <div className="mu-actions-row" style={{ alignItems: "center" }}>
+          <div className="mu-actions-row mu-chat-avatar-row">
             <label className="mu-btn-secondary mu-file-btn">اختيار صورة<input id="mu-chat-av" type="file" accept="image/png,image/jpeg,image/webp" onChange={async (e) => { const f = e.currentTarget.files?.[0]; if (f) { try { setAvatar(await shrinkAvatar(f)); } catch { setErr("تعذّر قراءة الصورة."); } } }} /></label>
             {avatar && <Avatar src={avatar} name={name || "؟"} />}
           </div>
@@ -412,7 +412,7 @@ export function ComplaintsPage({ owner }: Common) {
           <label className="mu-field-label" htmlFor="mu-c-type">النوع</label>
           <select className="mu-phone-input" id="mu-c-type" value={type} onChange={(e) => setType(e.currentTarget.value)}>{Object.entries(types).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           <label className="mu-field-label" htmlFor="mu-c-text">التفاصيل</label>
-          <textarea className="mu-phone-input mu-textarea" id="mu-c-text" rows={5} maxLength={1000} value={text} onChange={(e) => setText(e.currentTarget.value)} required />
+          <textarea className="mu-phone-input mu-textarea" id="mu-c-text" rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.currentTarget.value)} required />
           <label className="mu-field-label" htmlFor="mu-c-contact">وسيلة تواصل اختيارية</label>
           <input className="mu-phone-input" id="mu-c-contact" dir="ltr" maxLength={40} value={contact} onChange={(e) => setContact(e.currentTarget.value)} />
           <Err text={err} />{ok && <div className="mu-inline-alert">{ok}</div>}
@@ -488,7 +488,7 @@ export function ChannelPage() {
       <div className="mu-panel mu-panel-inner" style={{ marginBottom: 14 }}>
         <div className="mu-panel-title"><h2>📢 قناة واتساب الرسمية</h2></div>
         {c?.url ? <a className="mu-btn-primary" href={c.url} target="_blank" rel="noopener noreferrer">فتح القناة</a>
-          : <p className="mu-small-print">رابط القناة غير متاح حالياً. لن نعرض رابطاً طويلاً أو غير مكتمل.</p>}
+          : <Empty symbol="📢" title="القناة غير متاحة حالياً" text="رابط القناة غير متاح حالياً. لن نعرض رابطاً طويلاً أو غير مكتمل." />}
       </div>
       <div className="mu-panel mu-panel-inner">
         <div className="mu-panel-title"><h2>إعلانات المطور</h2></div>

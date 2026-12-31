@@ -37,11 +37,11 @@ const palettes = [
 ];
 
 const scenes = [
-  { id: "sunset", label: "غروب الساموراي", src: `${import.meta.env.BASE_URL}images/musashi/sunset-samurai.jpg` },
-  { id: "autumn", label: "ورق الخريف", src: `${import.meta.env.BASE_URL}images/musashi/autumn-samurai.jpg` },
-  { id: "sky", label: "سماء مفتوحة", src: `${import.meta.env.BASE_URL}images/musashi/sky-samurai.jpg` },
-  { id: "forest", label: "غابة هادئة", src: `${import.meta.env.BASE_URL}images/musashi/forest-samurai.jpg` },
-  { id: "crow", label: "غراب المساء", src: `${import.meta.env.BASE_URL}images/musashi/samurai-crow.jpg` },
+  { id: "sunset", label: "غروب الساموراي", src: `${import.meta.env.BASE_URL}images/musashi/sunset-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/sunset-samurai.jpg` },
+  { id: "autumn", label: "ورق الخريف", src: `${import.meta.env.BASE_URL}images/musashi/autumn-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/autumn-samurai.jpg` },
+  { id: "sky", label: "سماء مفتوحة", src: `${import.meta.env.BASE_URL}images/musashi/sky-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/sky-samurai.jpg` },
+  { id: "forest", label: "غابة هادئة", src: `${import.meta.env.BASE_URL}images/musashi/forest-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/forest-samurai.jpg` },
+  { id: "crow", label: "غراب المساء", src: `${import.meta.env.BASE_URL}images/musashi/samurai-crow.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/samurai-crow.jpg` },
 ];
 
 const BOTTOM = [
@@ -221,17 +221,6 @@ export function MusashiInstall() {
                   <p>اربط رقمك، أكّد الربط من واتساب، ثم تابع بوتك من لوحة التحكم.</p>
                 </div>
               </div>
-              <div className="mu-hero mu-hero-scene">
-                <div className="mu-hero-copy">
-                  <div className="mu-eyebrow">تنصيب البوت الفرعي</div>
-                  <h2 className="mu-hero-title">جهّز اتصالك.<br /><em>ثم دع البوت يتكلم.</em></h2>
-                  <p>الإقران والحالة تأتي من الخادم مباشرة. لا نعرض أرقاماً أو روابط طويلة.</p>
-                  <div className="mu-hero-actions">
-                    <button className="mu-btn-primary" type="button" onClick={() => document.getElementById("mu-connect-card")?.scrollIntoView({ behavior: "smooth", block: "center" })}>ابدأ تجهيز الربط</button>
-                    <button className="mu-btn-secondary" type="button" onClick={() => go("/dashboard")}>لوحة التحكم</button>
-                  </div>
-                </div>
-              </div>
               <div className="mu-install-grid">
                 <ConnectPanel owner={owner} goTo={nav} toast={showToast} onPhase={() => {}} />
                 <div className="mu-panel mu-panel-inner">
@@ -241,6 +230,17 @@ export function MusashiInstall() {
                   </div>
                   {installSteps}
                   <p className="mu-small-print">قد تختلف أسماء القوائم قليلاً بين إصدارات واتساب.</p>
+                </div>
+              </div>
+              <div className="mu-hero mu-hero-scene mu-hero-compact">
+                <div className="mu-hero-copy">
+                  <div className="mu-eyebrow">تنصيب البوت الفرعي</div>
+                  <h2 className="mu-hero-title">جهّز اتصالك.<br /><em>ثم دع البوت يتكلم.</em></h2>
+                  <p>الإقران والحالة تأتي من الخادم مباشرة. لا نعرض أرقاماً أو روابط طويلة.</p>
+                  <div className="mu-hero-actions">
+                    <button className="mu-btn-primary" type="button" onClick={() => document.getElementById("mu-connect-card")?.scrollIntoView({ behavior: "smooth", block: "center" })}>ابدأ تجهيز الربط</button>
+                    <button className="mu-btn-secondary" type="button" onClick={() => go("/dashboard")}>لوحة التحكم</button>
+                  </div>
                 </div>
               </div>
               <SiteStats />
@@ -275,7 +275,7 @@ export function MusashiInstall() {
                     <div className="mu-scene-grid">
                       {scenes.map((scene) => (
                         <button key={scene.id} className="mu-scene" type="button" aria-pressed={!uploadScene && sceneId === scene.id}
-                          style={{ backgroundImage: `linear-gradient(0deg,rgba(13,9,17,.22),transparent),url("${scene.src}")` }}
+                          style={{ backgroundImage: `linear-gradient(0deg,rgba(13,9,17,.22),transparent),url("${scene.thumb}")` }}
                           onClick={() => { setUploadScene(""); try { localStorage.removeItem("musashi-custom-bg"); } catch { /* تجاهل */ } setSceneId(scene.id); }}>
                           <span>{scene.label}</span>
                         </button>
