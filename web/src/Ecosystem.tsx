@@ -93,26 +93,38 @@ export function HomePage() {
 export function HostPage() {
   return (
     <section className="mu-page">
-      <div className="mu-page-head">
-        <div>
+      <div className="mu-hero mu-hero-service">
+        <div className="mu-hero-copy">
           <div className="mu-eyebrow">MUSASHI HOST</div>
           <h1>منصة الاستضافة</h1>
-          <p>لوحة عربية خاصة لتشغيل المواقع والبوتات والواجهات وقواعد البيانات.</p>
+          <p>لوحة عربية خاصة لتشغيل المواقع والبوتات والواجهات وقواعد البيانات. التسجيل العام مغلق.</p>
+          <div className="mu-hero-actions">
+            <span className="mu-btn-disabled" aria-disabled="true">لا يوجد دخول عام</span>
+            <a className="mu-btn-secondary" href="/" onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
+          </div>
         </div>
+      </div>
+      <div className="mu-service-meta">
         <span className="mu-status mu-status-private">خاصة — بلا تسجيل عام</span>
       </div>
-      <div className="mu-panel mu-panel-inner">
-        <ul className="mu-plain-list">
-          <li>التسجيل والدعوات مغلقان. الدخول للحسابات المصرّح لها فقط.</li>
-          <li>الخدمات: موقع، بوت، واجهة، عامل، قاعدة بيانات، أو حاوية مخصصة.</li>
-          <li>لا فوترة ولا اشتراكات ولا عملاء خارجيون.</li>
-          <li>كلمات السر والأسرار لا تظهر في هذا الموقع.</li>
-        </ul>
-        <div className="mu-empty">
-          <div className="mu-empty-symbol">▣</div>
-          <h3>لا يوجد دخول عام</h3>
-          <p>هذه الصفحة تعريفية فقط. لا نعرض رابط لوحة داخلي ولا بيانات دخول.</p>
-        </div>
+      <div className="mu-feature-grid">
+        <article className="mu-panel mu-feature-card">
+          <h2>دخول مصرّح فقط</h2>
+          <p>التسجيل والدعوات مغلقان. الدخول للحسابات المصرّح لها فقط، بلا نموذج عام على هذا الموقع.</p>
+        </article>
+        <article className="mu-panel mu-feature-card">
+          <h2>خدمات التشغيل</h2>
+          <p>موقع، بوت، واجهة، عامل، قاعدة بيانات، أو حاوية مخصصة. التفاصيل الداخلية لا تُعرض هنا.</p>
+        </article>
+        <article className="mu-panel mu-feature-card">
+          <h2>بلا أسرار ظاهرة</h2>
+          <p>لا فوترة ولا اشتراكات ولا عملاء خارجيون. كلمات السر والأسرار لا تظهر في هذا الموقع.</p>
+        </article>
+      </div>
+      <div className="mu-panel mu-empty">
+        <div className="mu-empty-symbol">▣</div>
+        <h3>لا يوجد دخول عام</h3>
+        <p>هذه الصفحة تعريفية فقط. لا نعرض رابط لوحة داخلي ولا بيانات دخول.</p>
       </div>
     </section>
   );
@@ -130,13 +142,14 @@ export function LicensePage() {
       </div>
       <div className="mu-panel mu-panel-inner mu-license">
         <p>MUSASHI مشتق جزئياً من Al-Jin WhatsApp Bot.</p>
-        <p>
-          المصدر الأصلي:
-          {" "}
-          <a href="https://github.com/themalik-g/al-jin-whatsapp-bot" rel="noopener noreferrer">github.com/themalik-g/al-jin-whatsapp-bot</a>
+        <p className="mu-license-source">
+          <span>المصدر الأصلي:</span>
+          <a href="https://github.com/themalik-g/al-jin-whatsapp-bot" rel="noopener noreferrer">
+            <code dir="ltr">github.com/themalik-g/al-jin-whatsapp-bot</code>
+          </a>
         </p>
         <p>حقوق النشر: MALIK وAhmed (Musashi)، 2026.</p>
-        <p>النص الكامل في ملف LICENSE داخل المستودع.</p>
+        <p>النص الكامل في ملف LICENSE داخل المستودع. رخصة MIT تسمح بالاستخدام مع الإبقاء على إشعار الحقوق.</p>
       </div>
     </section>
   );

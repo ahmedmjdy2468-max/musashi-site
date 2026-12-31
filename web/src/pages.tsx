@@ -244,18 +244,29 @@ export function CommandsPage() {
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
   useEffect(() => { get("/api/commands").then(setData).catch((e) => setErr(errMsg(e))); }, []);
-  const cats = useMemo(() => (data?.categories ?? []).filter((c: J) => c.title.includes(q.trim())), [data, q]);
+  const needle = q.trim();
+  const cats = useMemo(() => (data?.categories ?? []).filter((c: J) => {
+    if (!needle) return true;
+    if (String(c.title || "").includes(needle)) return true;
+    return (c.names || []).some((name: string) => name.includes(needle));
+  }), [data, needle]);
+  const shownCommands = (open?.commands ?? []).filter((c: J) => !needle || String(c.name || "").includes(needle) || String(c.desc || "").includes(needle));
   const show = async (id: string) => { try { setOpen(await get(`/api/commands/${id}`)); } catch (e) { setErr(errMsg(e)); } };
 
   return (
     <section className="mu-page">
       <Head eyebrow="COMMAND LIBRARY" title="دليل الأوامر" text={data ? `${data.total} أمراً في ${data.categories.length} تصنيفات.` : "جارٍ التحميل…"}
-        aside={<label className="mu-search"><span aria-hidden="true">⌕</span><input value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="ابحث في التصنيفات" aria-label="ابحث في تصنيفات الأوامر" /></label>} />
+        aside={<label className="mu-search"><span aria-hidden="true">⌕</span><input dir="auto" value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="ابحث في الأوامر أو التصنيفات" aria-label="ابحث في الأوامر أو التصنيفات" /></label>} />
       <Err text={err} />
       {open ? (
         <div className="mu-panel mu-panel-inner">
-          <div className="mu-panel-title"><h2>{open.icon} {open.title} <small>({open.count})</small></h2><button className="mu-btn-quiet" type="button" onClick={() => setOpen(null)}>رجوع</button></div>
-          <ul className="mu-cmd-list">{open.commands.map((c: J) => <li key={c.name}><code dir="ltr">{c.name}</code><span>{c.desc || "—"}</span></li>)}</ul>
+          <div className="mu-panel-title"><h2>{open.icon} {open.title} <small>({shownCommands.length})</small></h2><button className="mu-btn-quiet" type="button" onClick={() => setOpen(null)}>رجوع</button></div>
+          {shownCommands.length ? (
+            <ul className="mu-cmd-list">{shownCommands.map((c: J) => {
+              const arabic = /[\u0600-\u06FF]/.test(String(c.name || ""));
+              return <li key={c.name}><code dir={arabic ? "rtl" : "ltr"}>{c.name}</code><span>{c.desc || "—"}</span></li>;
+            })}</ul>
+          ) : <Empty symbol="⌕" title="لا أوامر مطابقة" text="جرّب كلمة أخرى، أو ارجع إلى التصنيفات." />}
         </div>
       ) : (
         <div className="mu-categories">

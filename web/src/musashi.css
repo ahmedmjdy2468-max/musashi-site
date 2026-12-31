@@ -112,7 +112,12 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
 .mu-page-head h1, .mu-hero-copy h1 { margin: 6px 0; font-size: clamp(26px, 4vw, 40px); line-height: 1.35; }
 .mu-page-head p, .mu-hero-copy p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.9; }
+.mu-hero-scene .mu-hero-copy,
+.mu-hero-scene .mu-hero-copy h1,
+.mu-hero-scene .mu-hero-title,
+.mu-hero-scene .mu-hero-copy p { color: #f4f8f5; }
 .mu-hero-scene .mu-hero-copy p { color: #e7eee9; }
+.mu-hero-scene .mu-btn-secondary { color: #f4f8f5; border-color: rgba(255,255,255,.38); background: rgba(8,14,11,.42); }
 
 .mu-hero {
   position: relative; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 22px;
@@ -171,6 +176,13 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-cmd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .mu-cmd-chips code { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--accent); direction: rtl; font-family: inherit; }
 .mu-license a { color: var(--accent); }
+.mu-license p { margin: 0 0 12px; line-height: 1.9; color: var(--muted); }
+.mu-license p:last-child { margin-bottom: 0; }
+.mu-license-source { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.mu-license code, .mu-license a { direction: ltr; unicode-bidi: isolate; }
+.mu-license code { display: inline-block; max-width: 100%; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.mu-cmd-list code { font-family: inherit; unicode-bidi: isolate; }
+.mu-cmd-list span { min-width: 0; line-height: 1.8; color: var(--muted); }
 
 .mu-panel-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; flex-wrap: wrap; }
 .mu-panel-title h2, .mu-panel-title h3 { margin: 0; font-size: 16px; }
@@ -331,7 +343,10 @@ img, svg, video { max-width: 100%; height: auto; }
   .mu-footer { flex-direction: column; align-items: flex-start; padding-bottom: 88px; padding-inline-end: 58px; }
   .mu-service-meta { flex-direction: column; align-items: flex-start; }
   .mu-hero-actions, .mu-eco-card .mu-hero-actions, .mu-code-slot, .mu-step-list { padding-inline-end: 60px; }
-  .mu-feature-card, .mu-empty, .mu-eco-card, .mu-panel-inner, .mu-service-meta, .mu-stat { padding-inline-end: 58px; }
+  .mu-feature-card, .mu-empty, .mu-eco-card, .mu-panel-inner, .mu-service-meta, .mu-stat, .mu-search, .mu-scene-grid, .mu-palette-grid { padding-inline-end: 0; }
+  .mu-search { width: 100%; }
+  .mu-cmd-list li { flex-direction: column; gap: 4px; }
+  .mu-scene-grid, .mu-palette-grid { padding-bottom: 56px; }
   .mu-panel-inner .mu-small-print, .mu-connect-card, #mu-connect-card { padding-bottom: 8px; }
   .mu-ai-panel { left: 12px; right: 12px; width: auto; }
 }
@@ -363,6 +378,10 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-note-symbol { margin-left: 6px; }
 .mu-log li, .mu-rows li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .mu-rows li { justify-content: space-between; }
+
+@media (min-width: 700px) and (max-width: 980px) {
+  .mu-eco-grid, .mu-feature-grid, .mu-empty-grid, .mu-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (min-width: 981px) {
   .mu-eco-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
