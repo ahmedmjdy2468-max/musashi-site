@@ -3,7 +3,8 @@ import "./musashi.css";
 import { useOwner } from "./useOwner";
 import { ConnectPanel, SiteStats, installSteps, DashboardPage, CommandsPage, GroupChatPage, ComplaintsPage, DevChatPage, ChannelPage, DevConsolePage } from "./pages";
 import { Assistant } from "./Assistant";
-import { HomePage, HostPage, LicensePage, ServicePage, SiteFooter } from "./Ecosystem";
+import { HomePage, HostPage, LicensePage, SiteFooter } from "./Ecosystem";
+import { ServiceDetailPage } from "./ServicePages";
 import { go, pathFor, routeFromLocation, ROUTES, type RouteId } from "./routes";
 
 const palettes = [
@@ -62,6 +63,18 @@ export function MusashiInstall() {
   }, []);
 
   useEffect(() => {
+    const label = route === "mangaDownload" ? "تحميل تطبيق المانجا" : ROUTES.find((item) => item.id === route)?.label;
+    document.title = label && route !== "home" ? `${label} · MUSASHI` : "MUSASHI";
+  }, [route]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setDrawerOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
+
+  useEffect(() => {
     try {
       const bg = localStorage.getItem("musashi-custom-bg");
       if (bg && bg.startsWith("data:image/")) setUploadScene(bg);
@@ -103,7 +116,7 @@ export function MusashiInstall() {
   };
 
   const nav = (id: string) => go(pathFor(id === "install" ? "bot" : id));
-  const pageTitle = ROUTES.find((item) => item.id === route)?.label ?? "الرئيسية";
+  const pageTitle = route === "mangaDownload" ? "تحميل تطبيق المانجا" : (ROUTES.find((item) => item.id === route)?.label ?? "الرئيسية");
 
   const uploadBackground = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
@@ -124,7 +137,7 @@ export function MusashiInstall() {
   };
 
   return (
-    <div className="mu" data-palette={palette} data-mode={mode === "night" ? "dark" : "light"} style={sceneStyle}>
+    <div className={`mu${drawerOpen ? " drawer-open" : ""}`} data-palette={palette} data-mode={mode === "night" ? "dark" : "light"} style={sceneStyle}>
       <a className="mu-skip" href="#mu-main">تخطي إلى المحتوى</a>
       <div className="mu-shell">
         <button className={`mu-drawer-backdrop ${drawerOpen ? "open" : ""}`} type="button" aria-label="إغلاق القائمة" onClick={() => setDrawerOpen(false)} />
@@ -139,7 +152,7 @@ export function MusashiInstall() {
           <div className="mu-nav-label">المنظومة</div>
           <nav className="mu-nav">
             {ROUTES.filter((item) => item.group === "eco").map((item) => (
-              <button key={item.id} className="mu-nav-item" type="button" aria-current={route === item.id ? "page" : undefined} onClick={() => { go(item.path); setDrawerOpen(false); }}>
+              <button key={item.id} className="mu-nav-item" type="button" aria-current={route === item.id || (route === "mangaDownload" && item.id === "manga") ? "page" : undefined} onClick={() => { go(item.path); setDrawerOpen(false); }}>
                 <span>{item.label}</span>
               </button>
             ))}
@@ -161,7 +174,7 @@ export function MusashiInstall() {
         <main className="mu-main" id="mu-main">
           <header className="mu-topbar">
             <button className="mu-menu-button" type="button" aria-label="فتح القائمة" onClick={() => setDrawerOpen(true)}>☰</button>
-            <div className="mu-crumb"><span>MUSASHI</span> / <b>{pageTitle}</b></div>
+            <div className="mu-crumb"><b>{pageTitle}</b><span> / MUSASHI</span></div>
             <div className="mu-top-actions">
               <div className="mu-live-pill">{owner.me ? (owner.me.state === "stopped" ? "البوت متوقف" : "البوت متصل") : "غير مسجّل"}</div>
               <button className="mu-theme-btn" type="button" aria-label="تبديل الوضع النهاري/الليلي" onClick={() => setMode((m) => (m === "night" ? "day" : "night"))}>{mode === "night" ? "☀️" : "🌙"}</button>
@@ -169,9 +182,10 @@ export function MusashiInstall() {
           </header>
 
           {route === "home" && <HomePage />}
-          {route === "games" && <ServicePage id="games" />}
-          {route === "anime" && <ServicePage id="anime" />}
-          {route === "manga" && <ServicePage id="manga" />}
+          {route === "games" && <ServiceDetailPage id="games" />}
+          {route === "anime" && <ServiceDetailPage id="anime" />}
+          {route === "manga" && <ServiceDetailPage id="manga" />}
+          {route === "mangaDownload" && <ServiceDetailPage id="manga" download />}
           {route === "host" && <HostPage />}
           {route === "license" && <LicensePage />}
 

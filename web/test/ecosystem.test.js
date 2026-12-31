@@ -40,6 +40,8 @@ test("واجهة المنظومة تعرض حالة صادقة بلا أسرار
   assert.equal(/token|signature|phone|\+\d{6,}/i.test(blob), false);
   assert.equal(json.services.find((x) => x.id === "games").status, "unavailable");
   assert.equal(json.services.find((x) => x.id === "bot").href, "/bot");
+  const again = await fetch(`${s.base}/api/ecosystem`);
+  assert.equal(again.headers.get("cache-control"), "public, max-age=15");
   s.close();
 });
 

@@ -20,36 +20,6 @@ const FALLBACK: Service[] = [
   { id: "host", title: "منصة الاستضافة", summary: "لوحة خاصة لتشغيل المواقع والبوتات. التسجيل العام مغلق.", href: "/host", status: "private", statusLabel: "خاصة — بلا تسجيل عام" },
 ];
 
-const DETAILS: Record<string, { eyebrow: string; points: string[]; empty: string }> = {
-  games: {
-    eyebrow: "MUSASHI GAMES",
-    points: [
-      "الصفحة الموحّدة للألعاب على المسار القصير.",
-      "تشمل قتالات العشائر والغاتشا والأسلحة، والعملة الرسمية هي المون.",
-      "أوامر واتساب المرتبطة: .عشيرة و.ترسانة، وتحتاج رابط HTTPS عام عند التشغيل.",
-    ],
-    empty: "خدمة الألعاب غير متاحة على هذا الخادم الآن. لن نعرض نتائج أو أرصدة غير حقيقية.",
-  },
-  anime: {
-    eyebrow: "MUSASHI ANIME",
-    points: [
-      "موقع أخبار الأنمي على المسار القصير.",
-      "أخبار ومقالات، الموسم الحالي والقادم، جدول البث، والترتيب والبحث.",
-      "لا أخبار وهمية: القائمة تبقى فارغة حتى تنشر الإدارة محتوى حقيقياً.",
-    ],
-    empty: "MUSASHI ANIME غير متاح على هذا الخادم الآن. عند تشغيل الخدمة سيظهر زر الفتح الأخضر.",
-  },
-  manga: {
-    eyebrow: "MUSASHI MANGA",
-    points: [
-      "موقع المانجا على المسار القصير.",
-      "القراءة من المتصفح، وتطبيق أندرويد يفتح الخدمة الحية نفسها.",
-      "أوامر واتساب: .مانجا_ويب و.ويب_مانجا.",
-    ],
-    empty: "موقع المانجا غير متاح على هذا الخادم الآن. لن نعرض مكتبة أو أعداد فصول غير موجودة.",
-  },
-};
-
 export function useEcosystem() {
   const [data, setData] = useState<J | null>(null);
   const [error, setError] = useState("");
@@ -115,41 +85,6 @@ export function HomePage() {
             </div>
           </article>
         ))}
-      </div>
-    </section>
-  );
-}
-
-export function ServicePage({ id }: { id: "games" | "anime" | "manga" }) {
-  const { services } = useEcosystem();
-  const service = services.find((s) => s.id === id) || FALLBACK.find((s) => s.id === id)!;
-  const detail = DETAILS[id];
-  return (
-    <section className="mu-page">
-      <div className="mu-page-head">
-        <div>
-          <div className="mu-eyebrow">{detail.eyebrow}</div>
-          <h1>{service.title}</h1>
-          <p>{service.summary}</p>
-        </div>
-        <Status service={service} />
-      </div>
-      <div className="mu-panel mu-panel-inner">
-        <ul className="mu-plain-list">
-          {detail.points.map((point) => <li key={point}>{point}</li>)}
-        </ul>
-        <p className="mu-small-print">المسار القصير للخدمة الحية: <code dir="ltr">{id === "games" ? "/clanwars" : id === "anime" ? "/anime" : "/manga"}</code></p>
-        {service.status !== "available" && (
-          <div className="mu-empty">
-            <div className="mu-empty-symbol">◌</div>
-            <h3>غير متاح حالياً</h3>
-            <p>{detail.empty}</p>
-          </div>
-        )}
-        <div className="mu-hero-actions">
-          <ServiceActions service={service} />
-          <a className="mu-btn-secondary" href="/" onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
-        </div>
       </div>
     </section>
   );
