@@ -123,4 +123,8 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /\.mu-chat-join \.mu-form-error \{ order: 3; margin-top: 6px; padding: 6px 8px; line-height: 1.35; \}/);
   assert.match(css, /\.mu-chat-join:has\(\.mu-form-error\) \.mu-panel-title \{ display: none; \}/);
   assert.match(css, /\.mu-login :is\(input, button, \.mu-file-btn\) \{ scroll-margin-top: 76px; scroll-margin-bottom: 16px; \}/);
+  assert.match(chatPages, /mu-devchat-gate/);
+  assert.match(css, /\.mu-page:has\(\.mu-login\):not\(:has\(\.mu-chat-join\)\),\s*\.mu-page:has\(\.mu-devchat-gate\) \{ padding-top: 4px; \}/);
+  assert.match(css, /\.mu-devchat-gate \.mu-empty \{ min-height: 0; padding: 4px 8px 8px; padding-inline-end: 76px; \}/);
+  assert.match(css, /\.mu-login:not\(\.mu-chat-join\) \.mu-phone-input \{ padding: 8px 10px; \}/);
 });
