@@ -78,6 +78,9 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /\.mu-bottom-nav \{[^}]*position: relative;/);
   assert.match(css, /\.mu-main \{ padding: 0 16px 96px; \}/);
   assert.match(css, /\.mu-footer \{ flex-direction: column; align-items: flex-start; margin-top: 14px; padding-bottom: 28px;/);
+  assert.match(css, /\.mu :where\(button, a\) \{ color: inherit; \}/);
+  assert.match(css, /\.mu-footer-link \{[^}]*color: var\(--accent\);/);
+  assert.equal(css.includes(".mu button, .mu a { color: inherit; }"), false);
   const routes = readFileSync(new URL("../src/routes.ts", import.meta.url), "utf8");
   assert.match(routes, /shell\.scrollTo\(\{ top: 0, behavior: "smooth" \}\)/);
 });
