@@ -19,6 +19,9 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   const css = readFileSync(new URL("../src/musashi.css", import.meta.url), "utf8");
   assert.equal(assistant.includes("موشي"), false);
   assert.match(assistant, /مساعد موساشي/);
+  assert.match(assistant, /aria-labelledby="mu-ai-title"/);
+  assert.match(assistant, /افتح مساعد موساشي/);
+  assert.equal(assistant.includes("المساعد الذكي للتنصيب"), false);
   assert.match(css, /\.mu-search:focus-within/);
   const kb = readFileSync(new URL("../server/assistant.js", import.meta.url), "utf8");
   assert.match(kb, /مساعد موساشي/);

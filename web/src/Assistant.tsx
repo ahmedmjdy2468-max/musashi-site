@@ -78,14 +78,14 @@ export function Assistant() {
   return (
     <>
       {!open && (
-        <button ref={fabRef} className="mu-ai-fab" type="button" aria-label="افتح المساعد الذكي" aria-expanded={false} aria-controls="mu-ai-panel" onClick={() => setOpen(true)}>
+        <button ref={fabRef} className="mu-ai-fab" type="button" aria-label="افتح مساعد موساشي" aria-expanded={false} aria-controls="mu-ai-panel" onClick={() => setOpen(true)}>
           🤖<span className="mu-ai-fab-label">مساعد</span>
         </button>
       )}
       {open && (
-        <section ref={panelRef} className="mu-ai-panel" id="mu-ai-panel" role="dialog" aria-modal="true" aria-label="المساعد الذكي للتنصيب">
+        <section ref={panelRef} className="mu-ai-panel" id="mu-ai-panel" role="dialog" aria-modal="true" aria-labelledby="mu-ai-title">
           <header className="mu-ai-head">
-            <div className="mu-ai-title"><span className="mu-ai-dot" /> مساعد موساشي الذكي</div>
+            <div className="mu-ai-title" id="mu-ai-title"><span className="mu-ai-dot" /> مساعد موساشي الذكي</div>
             <button ref={closeRef} className="mu-ai-close" type="button" aria-label="إغلاق المساعد" onClick={() => setOpen(false)}>✕</button>
           </header>
           <div className="mu-ai-list" ref={listRef}>
