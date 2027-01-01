@@ -29,8 +29,8 @@ export function createMockAdapter({ autoPair = true } = {}) {
     async remove(phone) { bots.delete(phone); },
     stats: () => null,
     commands: () => [
-      { id: "general", icon: "📘", title: "الأوامر العامة", commands: [{ name: ".menu", desc: "قائمة الأوامر (بيانات تجريبية)" }] },
-      { id: "groups", icon: "👥", title: "إدارة المجموعات", commands: [{ name: ".kick", desc: "طرد عضو (بيانات تجريبية)" }] },
+      { id: "general", icon: "📘", title: "الأوامر العامة", commands: [{ name: ".menu", desc: "قائمة الأوامر" }] },
+      { id: "groups", icon: "👥", title: "إدارة المجموعات", commands: [{ name: ".kick", desc: "طرد عضو" }] },
     ],
     // مساعدات للاختبار / التجربة اليدوية
     simulateReady(phone) { bots.set(phone, "connected"); ee.emit("ready", { phone }); },
