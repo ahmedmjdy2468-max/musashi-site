@@ -74,4 +74,10 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /\.mu-ai-form button:disabled \{ opacity: 1; cursor: default; background: #2f6b48; color: #fff; \}/);
   assert.match(css, /\.mu-license bdi, \.mu-page-head bdi \{ overflow-wrap: normal; word-break: keep-all; white-space: nowrap; \}/);
   assert.match(css, /\.mu-license-copy \{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; \}/);
+  assert.match(css, /\.mu-shell \{\s*display: block;\s*flex: 1 1 auto;\s*min-height: 0;\s*overflow: auto;/);
+  assert.match(css, /\.mu-bottom-nav \{[^}]*position: relative;/);
+  assert.match(css, /\.mu-main \{ padding: 0 16px 96px; \}/);
+  assert.match(css, /\.mu-footer \{ flex-direction: column; align-items: flex-start; margin-top: 14px; padding-bottom: 28px;/);
+  const routes = readFileSync(new URL("../src/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /shell\.scrollTo\(\{ top: 0, behavior: "smooth" \}\)/);
 });

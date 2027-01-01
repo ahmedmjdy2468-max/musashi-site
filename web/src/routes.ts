@@ -75,5 +75,7 @@ export function go(path: string) {
   const target = (next.replace(/\/+$/, "") || "/");
   if (current !== target) window.history.pushState({}, "", next);
   window.dispatchEvent(new PopStateEvent("popstate"));
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  const shell = document.querySelector<HTMLElement>(".mu-shell");
+  if (shell && window.matchMedia("(max-width: 860px)").matches) shell.scrollTo({ top: 0, behavior: "smooth" });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
 }
