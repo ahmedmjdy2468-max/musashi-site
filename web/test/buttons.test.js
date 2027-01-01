@@ -142,4 +142,7 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /\.mu-complaint-form \.mu-panel-title \{ display: none; \}/);
   assert.match(css, /\.mu-complaint-form \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto;/);
   assert.match(css, /\.mu-complaint-form \.mu-complaint-submit \{ grid-column: 2; order: 3; margin-top: 0; \}/);
+  assert.match(css, /\.mu-page:has\(\.mu-palette-grid\) \{ padding-top: 4px; \}/);
+  assert.match(css, /\.mu-page:has\(\.mu-palette-grid\) \.mu-page-head p \{ display: none; \}/);
+  assert.match(css, /\.mu-page:has\(\.mu-palette-grid\) \.mu-swatch \{ height: 18px; margin-bottom: 3px; \}/);
 });
