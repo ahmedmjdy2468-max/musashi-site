@@ -32,4 +32,9 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.equal(ownerPages.includes("DEV_PASSWORD_HASH"), false);
   assert.equal(app.includes("DEV_PASSWORD_HASH"), false);
   assert.match(ownerPages, /لوحة المطور غير مفعّلة على هذا الخادم/);
+  assert.match(ownerPages, /id="mu-login-phone"[^>]*autoComplete="tel"/);
+  const shell = readFileSync(new URL("../src/MusashiInstall.tsx", import.meta.url), "utf8");
+  assert.match(shell, /theme-color/);
+  assert.match(shell, /#f4f7f5/);
+  assert.match(shell, /document\.body\.style\.background/);
 });

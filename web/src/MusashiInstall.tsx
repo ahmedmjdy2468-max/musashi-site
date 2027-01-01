@@ -163,6 +163,14 @@ export function MusashiInstall() {
     localStorage.setItem("musashi-visual-preferences", JSON.stringify({ palette, mode, brightness, sceneId }));
   }, [palette, mode, brightness, sceneId, preferencesLoaded]);
 
+  useEffect(() => {
+    const day = mode === "day";
+    document.documentElement.style.colorScheme = day ? "light" : "dark";
+    document.documentElement.style.background = day ? "#f4f7f5" : "#0d1411";
+    document.body.style.background = day ? "#f4f7f5" : "#0d1411";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", day ? "#f4f7f5" : "#0d1411");
+  }, [mode]);
+
   useEffect(() => () => {
     if (uploadUrlRef.current) URL.revokeObjectURL(uploadUrlRef.current);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);

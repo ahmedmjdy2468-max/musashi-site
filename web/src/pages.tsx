@@ -150,7 +150,7 @@ function LoginFlow({ owner, goTo }: { owner: Owner; goTo: Common["goTo"] }) {
         <form onSubmit={request}>
           <label className="mu-field-label" htmlFor="mu-login-phone">رقمك المسجّل عند التنصيب</label>
           <div className="mu-phone-wrap">
-            <input className="mu-phone-input" id="mu-login-phone" dir="ltr" inputMode="tel" placeholder="رمز الدولة ثم الرقم" value={phone} onChange={(e) => setPhone(e.currentTarget.value)} required />
+            <input className="mu-phone-input" id="mu-login-phone" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="رمز الدولة ثم الرقم" value={phone} onChange={(e) => setPhone(e.currentTarget.value)} required />
             <button className="mu-btn-primary" type="submit" disabled={busy || !phone.trim()}>إرسال الكود</button>
           </div>
           <p className="mu-small-print">سيصلك كود من 6 أرقام على واتساب عبر البوت الرئيسي.</p>
