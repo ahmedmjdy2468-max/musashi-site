@@ -103,4 +103,7 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /\.mu-panel-inner, \.mu-setting-section, \.mu-chat-room \{ padding-inline-end: 76px; \}/);
   assert.match(css, /\.mu-search \{ width: calc\(100% - 64px\); \}/);
   assert.match(css, /\.mu-categories \{ padding-inline-end: 76px; \}/);
+  assert.match(css, /\.mu-sidebar \{ padding-top: 0; \}/);
+  assert.match(css, /@media \(max-width: 860px\) \{\s*\.mu-sidebar \{ padding-top: 0; \}\s*\}/);
+  assert.match(css, /\.mu-brand \{ position: sticky; top: 0; z-index: 3; background: var\(--surface\); padding-top: 10px; \}/);
 });

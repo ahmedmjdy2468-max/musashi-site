@@ -372,6 +372,8 @@ img, svg, video { max-width: 100%; height: auto; }
   }
   .mu-sidebar.open { transform: translateX(0); visibility: visible; transition: transform .25s ease; }
   .mu-sidebar { background: var(--surface); }
+  .mu-sidebar { padding-top: 0; }
+  .mu-brand { position: sticky; top: 0; z-index: 3; background: var(--surface); padding-top: 10px; }
   .mu-drawer-backdrop { display: block; position: fixed; inset: 0; z-index: 41; border: 0; background: rgba(8,12,10,.54); opacity: 0; pointer-events: none; }
   .mu-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
   html { scroll-padding-bottom: 24px; }
@@ -486,6 +488,10 @@ img, svg, video { max-width: 100%; height: auto; }
 
 @media (max-height: 740px) {
   .mu-nav-item { min-height: 38px; padding: 5px 10px; }
+}
+
+@media (max-width: 860px) {
+  .mu-sidebar { padding-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
