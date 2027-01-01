@@ -133,17 +133,17 @@ export function LicensePage() {
         <div>
           <div className="mu-eyebrow">LICENSE</div>
           <h1>الترخيص والنسبة</h1>
-          <p>المشروع مرخّص برخصة MIT، مع الإبقاء على نسبة Al-Jin حيث وُجدت.</p>
+          <p>المشروع مرخّص برخصة <bdi dir="ltr">MIT</bdi>، مع الإبقاء على نسبة <bdi dir="ltr">Al-Jin</bdi> حيث وُجدت.</p>
         </div>
       </div>
       <div className="mu-panel mu-panel-inner mu-license">
-        <p>MUSASHI مشتق جزئياً من Al-Jin WhatsApp Bot.</p>
+        <p><bdi dir="ltr">MUSASHI</bdi> مشتق جزئياً من <bdi dir="ltr">Al-Jin WhatsApp Bot.</bdi></p>
         <p className="mu-license-source">
-          <span>المصدر الأصلي: Al-Jin WhatsApp Bot</span>
+          <span>المصدر الأصلي: <bdi dir="ltr">Al-Jin WhatsApp Bot</bdi></span>
           <OpenButton className="mu-btn-secondary" href="https://github.com/themalik-g/al-jin-whatsapp-bot" newTab>فتح المصدر الأصلي</OpenButton>
         </p>
-        <p>حقوق النشر: MALIK وAhmed (Musashi)، 2026.</p>
-        <p>النص الكامل في ملف LICENSE داخل المستودع. رخصة MIT تسمح بالاستخدام مع الإبقاء على إشعار الحقوق.</p>
+        <p className="mu-license-copy"><span>حقوق النشر:</span> <bdi dir="ltr">MALIK</bdi> <span>و</span> <bdi dir="ltr">Ahmed (Musashi)</bdi> <bdi dir="ltr">2026.</bdi></p>
+        <p>النص الكامل في ملف <bdi dir="ltr">LICENSE</bdi> داخل المستودع. رخصة <bdi dir="ltr">MIT</bdi> تسمح بالاستخدام مع الإبقاء على إشعار الحقوق.</p>
       </div>
     </section>
   );

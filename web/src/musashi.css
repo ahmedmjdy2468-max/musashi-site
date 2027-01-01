@@ -196,8 +196,10 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-footer-copy { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .mu-footer-keep { white-space: nowrap; }
 .mu-license p { margin: 0 0 12px; line-height: 1.9; color: var(--muted); }
+.mu-license bdi, .mu-page-head bdi { overflow-wrap: normal; word-break: keep-all; white-space: nowrap; }
 .mu-license p:last-child { margin-bottom: 0; }
 .mu-license-source { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.mu-license-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
 .mu-license code, .mu-license a { direction: ltr; unicode-bidi: isolate; }
 .mu-license code { display: inline-block; max-width: 100%; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 .mu-cmd-list code { font-family: inherit; unicode-bidi: isolate; }

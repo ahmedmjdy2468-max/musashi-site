@@ -11,6 +11,11 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(blob, /<button/);
   assert.match(blob, /فتح المصدر الأصلي/);
   assert.match(blob, /Al-Jin WhatsApp Bot/);
+  const license = readFileSync(new URL("../src/Ecosystem.tsx", import.meta.url), "utf8");
+  assert.match(license, /<bdi dir="ltr">Al-Jin WhatsApp Bot\.<\/bdi>/);
+  assert.match(license, /<bdi dir="ltr">Ahmed \(Musashi\)<\/bdi>/);
+  assert.match(license, /className="mu-license-copy"/);
+  assert.match(license, /<bdi dir="ltr">2026\.<\/bdi>/);
   const pages = readFileSync(new URL("../src/ServicePages.tsx", import.meta.url), "utf8");
   assert.equal(pages.includes("المسار القصير"), false);
   assert.equal(pages.includes("المسار القصير /manga"), false);
@@ -67,4 +72,6 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /\.mu-hero-scene \.mu-hero-title em,\s*\.mu-hero-scene \.mu-slogan \{ color: #d9bd78; \}/);
   assert.match(css, /\.mu-btn-primary:disabled \{ opacity: 1; cursor: default; color: #fff !important; background: #2f6b48; border-color: #2a6141; \}/);
   assert.match(css, /\.mu-ai-form button:disabled \{ opacity: 1; cursor: default; background: #2f6b48; color: #fff; \}/);
+  assert.match(css, /\.mu-license bdi, \.mu-page-head bdi \{ overflow-wrap: normal; word-break: keep-all; white-space: nowrap; \}/);
+  assert.match(css, /\.mu-license-copy \{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; \}/);
 });
