@@ -65,4 +65,6 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(ownerPages, /mu-state-banner ready" role="status"/);
   assert.match(ownerPages, /<small role="status">/);
   assert.match(css, /\.mu-hero-scene \.mu-hero-title em,\s*\.mu-hero-scene \.mu-slogan \{ color: #d9bd78; \}/);
+  assert.match(css, /\.mu-btn-primary:disabled \{ opacity: 1; cursor: default; color: #fff !important; background: #2f6b48; border-color: #2a6141; \}/);
+  assert.match(css, /\.mu-ai-form button:disabled \{ opacity: 1; cursor: default; background: #2f6b48; color: #fff; \}/);
 });
