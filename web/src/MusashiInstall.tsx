@@ -213,7 +213,7 @@ export function MusashiInstall() {
     <div className={`mu${drawerOpen ? " drawer-open" : ""}`} data-palette={palette} data-mode={mode === "night" ? "dark" : "light"} style={sceneStyle}>
       <a className="mu-skip" href="#mu-main">تخطي إلى المحتوى</a>
       <div className="mu-shell">
-        <button className={`mu-drawer-backdrop ${drawerOpen ? "open" : ""}`} type="button" aria-label="إغلاق القائمة" tabIndex={drawerOpen ? 0 : -1} aria-hidden={!drawerOpen} onClick={() => setDrawerOpen(false)} />
+        <button className={`mu-drawer-backdrop ${drawerOpen ? "open" : ""}`} type="button" tabIndex={-1} aria-hidden="true" onClick={() => setDrawerOpen(false)} />
         <aside ref={sidebarRef} id="mu-sidebar" className={`mu-sidebar ${drawerOpen ? "open" : ""}`} aria-label="التنقل الرئيسي" inert={phoneNav && !drawerOpen ? true : undefined}>
           <div className="mu-brand">
             <div className="mu-brand-mark">⚔</div>
@@ -221,6 +221,7 @@ export function MusashiInstall() {
               <div className="mu-brand-title">MUSASHI</div>
               <div className="mu-brand-tag">المنظومة الرسمية</div>
             </div>
+            <button className="mu-drawer-close" type="button" aria-label="إغلاق القائمة" onClick={() => setDrawerOpen(false)}>✕</button>
           </div>
           <div className="mu-nav-label">المنظومة</div>
           <nav className="mu-nav">

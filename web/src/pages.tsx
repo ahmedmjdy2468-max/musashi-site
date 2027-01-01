@@ -90,14 +90,14 @@ export function ConnectPanel({ goTo, toast, onPhase }: Common & { onPhase: (p: P
       </form>
       <Err text={error} />
 
-      {phase === "active" && <div className="mu-state-banner ready"><strong>البوت مفعّل ✅</strong><span>هذا الرقم منصَّب ومتصل. لا حاجة لتنصيب جديد.</span><button className="mu-btn-secondary" type="button" onClick={() => goTo("dashboard")}>ادخل لوحة التحكم</button></div>}
-      {phase === "closed" && <div className="mu-state-banner warn"><strong>انقطع الاتصال أثناء الإقران ⚠️</strong><span>اضغط «تجهيز الإقران» للمحاولة من جديد.</span></div>}
-      {phase === "ready" && <div className="mu-state-banner ready"><strong>✅ تم ربط بوتك بنجاح</strong><span>يمكنك الآن الدخول إلى لوحة التحكم.</span><button className="mu-btn-primary" type="button" onClick={() => goTo("dashboard")}>ادخل لوحة التحكم</button></div>}
+      {phase === "active" && <div className="mu-state-banner ready" role="status"><strong>البوت مفعّل ✅</strong><span>هذا الرقم منصَّب ومتصل. لا حاجة لتنصيب جديد.</span><button className="mu-btn-secondary" type="button" onClick={() => goTo("dashboard")}>ادخل لوحة التحكم</button></div>}
+      {phase === "closed" && <div className="mu-state-banner warn" role="status"><strong>انقطع الاتصال أثناء الإقران ⚠️</strong><span>اضغط «تجهيز الإقران» للمحاولة من جديد.</span></div>}
+      {phase === "ready" && <div className="mu-state-banner ready" role="status"><strong>✅ تم ربط بوتك بنجاح</strong><span>يمكنك الآن الدخول إلى لوحة التحكم.</span><button className="mu-btn-primary" type="button" onClick={() => goTo("dashboard")}>ادخل لوحة التحكم</button></div>}
 
       <div className={`mu-code-slot ${phase === "pair" ? "live" : ""}`}>
         <div>
           <strong>رمز الإقران</strong>
-          <small>{phase === "pair" ? "أدخله في واتساب الآن." : phase === "waiting" ? "بانتظار رمز الإقران من البوت…" : "يظهر هنا بعد تجهيز الإقران."}</small>
+          <small role="status">{phase === "pair" ? "أدخله في واتساب الآن." : phase === "waiting" ? "بانتظار رمز الإقران من البوت…" : "يظهر هنا بعد تجهيز الإقران."}</small>
         </div>
         <span className="mu-code-value" dir="ltr" aria-live="polite">{phase === "pair" ? code : "········"}</span>
         {phase === "pair" && <button className="mu-btn-quiet" type="button" onClick={() => { void navigator.clipboard?.writeText(code); toast("تم نسخ الرمز."); }}>نسخ</button>}

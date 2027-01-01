@@ -58,4 +58,10 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(ownerPages, /getElementById\("mu-login-code"\)\?\.focus\(\)/);
   const assistantLive = readFileSync(new URL("../src/Assistant.tsx", import.meta.url), "utf8");
   assert.match(assistantLive, /mu-ai-typing" role="status"/);
+  assert.match(shell, /className="mu-drawer-close"/);
+  assert.match(shell, /aria-label="إغلاق القائمة"/);
+  assert.match(css, /\.mu-sidebar \{ background: var\(--surface\); \}/);
+  assert.match(css, /\.mu-drawer-close \{ display: none; \}/);
+  assert.match(ownerPages, /mu-state-banner ready" role="status"/);
+  assert.match(ownerPages, /<small role="status">/);
 });
