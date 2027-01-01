@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
 import "./musashi.css";
 import { useOwner } from "./useOwner";
-import { HomePage, HostPage, LicensePage, SiteFooter } from "./Ecosystem";
+import { HomePage, HostPage, LicensePage, MissingPage, SiteFooter } from "./Ecosystem";
 import { ServiceDetailPage } from "./ServicePages";
+import { assetUrl } from "./basepath.js";
 import { go, pathFor, routeFromLocation, ROUTES, type RouteId } from "./routes";
 
 const Assistant = lazy(() => import("./Assistant").then((mod) => ({ default: mod.Assistant })));
@@ -37,11 +38,11 @@ const palettes = [
 ];
 
 const scenes = [
-  { id: "sunset", label: "غروب الساموراي", src: `${import.meta.env.BASE_URL}images/musashi/sunset-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/sunset-samurai.jpg` },
-  { id: "autumn", label: "ورق الخريف", src: `${import.meta.env.BASE_URL}images/musashi/autumn-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/autumn-samurai.jpg` },
-  { id: "sky", label: "سماء مفتوحة", src: `${import.meta.env.BASE_URL}images/musashi/sky-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/sky-samurai.jpg` },
-  { id: "forest", label: "غابة هادئة", src: `${import.meta.env.BASE_URL}images/musashi/forest-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/forest-samurai.jpg` },
-  { id: "crow", label: "غراب المساء", src: `${import.meta.env.BASE_URL}images/musashi/samurai-crow.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/samurai-crow.jpg` },
+  { id: "sunset", label: "غروب الساموراي", src: assetUrl("/images/musashi/sunset-samurai.jpg"), thumb: assetUrl("/images/musashi/thumbs/sunset-samurai.jpg") },
+  { id: "autumn", label: "ورق الخريف", src: assetUrl("/images/musashi/autumn-samurai.jpg"), thumb: assetUrl("/images/musashi/thumbs/autumn-samurai.jpg") },
+  { id: "sky", label: "سماء مفتوحة", src: assetUrl("/images/musashi/sky-samurai.jpg"), thumb: assetUrl("/images/musashi/thumbs/sky-samurai.jpg") },
+  { id: "forest", label: "غابة هادئة", src: assetUrl("/images/musashi/forest-samurai.jpg"), thumb: assetUrl("/images/musashi/thumbs/forest-samurai.jpg") },
+  { id: "crow", label: "غراب المساء", src: assetUrl("/images/musashi/samurai-crow.jpg"), thumb: assetUrl("/images/musashi/thumbs/samurai-crow.jpg") },
 ];
 
 const BOTTOM = [
@@ -73,6 +74,10 @@ export function MusashiInstall() {
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const uploadUrlRef = useRef<string | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const drawerWasOpen = useRef(false);
+  const [phoneNav, setPhoneNav] = useState(false);
 
   useEffect(() => {
     const sync = () => setRoute(routeFromLocation());
@@ -85,9 +90,17 @@ export function MusashiInstall() {
   }, []);
 
   useEffect(() => {
-    const label = route === "mangaDownload" ? "تحميل تطبيق المانجا" : ROUTES.find((item) => item.id === route)?.label;
+    const label = route === "mangaDownload" ? "تحميل تطبيق المانجا" : route === "missing" ? "الصفحة غير موجودة" : ROUTES.find((item) => item.id === route)?.label;
     document.title = label && route !== "home" ? `${label} · MUSASHI` : "MUSASHI";
   }, [route]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 860px)");
+    const sync = () => setPhoneNav(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -95,6 +108,36 @@ export function MusashiInstall() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
+
+  useEffect(() => {
+    if (!phoneNav) return;
+    if (drawerOpen) {
+      drawerWasOpen.current = true;
+      sidebarRef.current?.querySelector<HTMLButtonElement>(".mu-nav-item")?.focus();
+      return;
+    }
+    if (drawerWasOpen.current) menuBtnRef.current?.focus();
+  }, [drawerOpen, phoneNav]);
+
+  useEffect(() => {
+    if (!drawerOpen || !phoneNav) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !sidebarRef.current) return;
+      const items = [...sidebarRef.current.querySelectorAll<HTMLElement>("button")];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen, phoneNav]);
 
   useEffect(() => {
     try {
@@ -120,6 +163,14 @@ export function MusashiInstall() {
     localStorage.setItem("musashi-visual-preferences", JSON.stringify({ palette, mode, brightness, sceneId }));
   }, [palette, mode, brightness, sceneId, preferencesLoaded]);
 
+  useEffect(() => {
+    const day = mode === "day";
+    document.documentElement.style.colorScheme = day ? "light" : "dark";
+    document.documentElement.style.background = day ? "#f4f7f5" : "#0d1411";
+    document.body.style.background = day ? "#f4f7f5" : "#0d1411";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", day ? "#f4f7f5" : "#0d1411");
+  }, [mode]);
+
   useEffect(() => () => {
     if (uploadUrlRef.current) URL.revokeObjectURL(uploadUrlRef.current);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -138,7 +189,7 @@ export function MusashiInstall() {
   };
 
   const nav = (id: string) => go(pathFor(id === "install" ? "bot" : id));
-  const pageTitle = route === "mangaDownload" ? "تحميل تطبيق المانجا" : (ROUTES.find((item) => item.id === route)?.label ?? "الرئيسية");
+  const pageTitle = route === "mangaDownload" ? "تحميل تطبيق المانجا" : route === "missing" ? "الصفحة غير موجودة" : (ROUTES.find((item) => item.id === route)?.label ?? "الرئيسية");
 
   const uploadBackground = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
@@ -162,14 +213,15 @@ export function MusashiInstall() {
     <div className={`mu${drawerOpen ? " drawer-open" : ""}`} data-palette={palette} data-mode={mode === "night" ? "dark" : "light"} style={sceneStyle}>
       <a className="mu-skip" href="#mu-main">تخطي إلى المحتوى</a>
       <div className="mu-shell">
-        <button className={`mu-drawer-backdrop ${drawerOpen ? "open" : ""}`} type="button" aria-label="إغلاق القائمة" onClick={() => setDrawerOpen(false)} />
-        <aside className={`mu-sidebar ${drawerOpen ? "open" : ""}`} aria-label="التنقل الرئيسي">
+        <button className={`mu-drawer-backdrop ${drawerOpen ? "open" : ""}`} type="button" tabIndex={-1} aria-hidden="true" onClick={() => setDrawerOpen(false)} />
+        <aside ref={sidebarRef} id="mu-sidebar" className={`mu-sidebar ${drawerOpen ? "open" : ""}`} aria-label="التنقل الرئيسي" inert={phoneNav && !drawerOpen ? true : undefined}>
           <div className="mu-brand">
             <div className="mu-brand-mark">⚔</div>
             <div>
               <div className="mu-brand-title">MUSASHI</div>
               <div className="mu-brand-tag">المنظومة الرسمية</div>
             </div>
+            <button className="mu-drawer-close" type="button" aria-label="إغلاق القائمة" onClick={() => setDrawerOpen(false)}>✕</button>
           </div>
           <div className="mu-nav-label">المنظومة</div>
           <nav className="mu-nav">
@@ -193,16 +245,17 @@ export function MusashiInstall() {
           </div>
         </aside>
 
-        <main className="mu-main" id="mu-main">
+        <main className="mu-main">
           <header className="mu-topbar">
-            <button className="mu-menu-button" type="button" aria-label="فتح القائمة" onClick={() => setDrawerOpen(true)}>☰</button>
+            <button ref={menuBtnRef} className="mu-menu-button" type="button" aria-label="فتح القائمة" aria-expanded={drawerOpen} aria-controls="mu-sidebar" onClick={() => setDrawerOpen(true)}>☰</button>
             <div className="mu-crumb"><b>{pageTitle}</b><span> / MUSASHI</span></div>
             <div className="mu-top-actions">
               <div className="mu-live-pill">{owner.me ? (owner.me.state === "stopped" ? "البوت متوقف" : "البوت متصل") : "غير مسجّل"}</div>
-              <button className="mu-theme-btn" type="button" aria-label="تبديل الوضع النهاري/الليلي" onClick={() => setMode((m) => (m === "night" ? "day" : "night"))}>{mode === "night" ? "☀️" : "🌙"}</button>
+              <button className="mu-theme-btn" type="button" aria-label="تبديل الوضع النهاري/الليلي" aria-pressed={mode === "day"} onClick={() => setMode((m) => (m === "night" ? "day" : "night"))}>{mode === "night" ? "☀️" : "🌙"}</button>
             </div>
           </header>
 
+          <div className="mu-content" id="mu-main" tabIndex={-1}>
           <Suspense fallback={<PageFallback />}>
           {route === "home" && <HomePage />}
           {route === "games" && <ServiceDetailPage id="games" />}
@@ -211,6 +264,7 @@ export function MusashiInstall() {
           {route === "mangaDownload" && <ServiceDetailPage id="manga" download />}
           {route === "host" && <HostPage />}
           {route === "license" && <LicensePage />}
+          {route === "missing" && <MissingPage />}
 
           {route === "bot" && (
             <section className="mu-page">
@@ -299,15 +353,16 @@ export function MusashiInstall() {
           {route === "devConsole" && <DevConsolePage owner={owner} goTo={nav} toast={showToast} />}
           </Suspense>
           <SiteFooter />
+          </div>
         </main>
       </div>
 
       <nav className="mu-bottom-nav" aria-label="تنقل الهاتف">
         {BOTTOM.map((item) => (
-          <a key={item.path} href={item.path} aria-current={pathFor(route) === item.path ? "page" : undefined}
-            onClick={(e) => { e.preventDefault(); go(item.path); }}>
+          <button key={item.path} type="button" aria-current={pathFor(route) === item.path || (route === "mangaDownload" && item.path === "/manga") ? "page" : undefined}
+            onClick={() => go(item.path)}>
             {item.label}
-          </a>
+          </button>
         ))}
       </nav>
 

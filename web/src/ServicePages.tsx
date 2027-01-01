@@ -1,12 +1,5 @@
-import type { ReactNode } from "react";
-import { go } from "./routes";
+import { GoButton, OpenButton } from "./actions";
 import { useEcosystem } from "./Ecosystem";
-
-function withPaths(text: string): ReactNode[] {
-  return text.split(/(\/[a-z0-9/_-]+)/g).map((part, index) => (
-    part.startsWith("/") ? <code dir="ltr" key={`${part}-${index}`}>{part}</code> : part
-  ));
-}
 
 function downloadHref(openHref: string) {
   return openHref.replace(/\/manga\/?$/, "/manga/download");
@@ -18,7 +11,7 @@ const PAGES: Record<ServiceId, {
   eyebrow: string;
   title: string;
   lead: string;
-  livePath: string;
+  liveLabel: string;
   commands: string[];
   features: { title: string; text: string }[];
   empties: { title: string; text: string }[];
@@ -28,7 +21,7 @@ const PAGES: Record<ServiceId, {
     eyebrow: "MUSASHI GAMES",
     title: "الألعاب",
     lead: "صفحة واحدة لقتالات العشائر والغاتشا والأسلحة، والعملة الرسمية هي المون.",
-    livePath: "/clanwars",
+    liveLabel: "صفحة الألعاب الحية",
     commands: [".عشيرة", ".ترسانة"],
     features: [
       { title: "قتالات العشائر", text: "المواجهات الجماعية تظهر هنا فقط عندما تكون خدمة الألعاب الحية شغّالة." },
@@ -46,7 +39,7 @@ const PAGES: Record<ServiceId, {
     eyebrow: "MUSASHI ANIME",
     title: "أنمي موساشي",
     lead: "أخبار الأنمي، الموسم الحالي والقادم، جدول البث، الترتيب، والبحث. المحتوى التحريري من الإدارة فقط.",
-    livePath: "/anime",
+    liveLabel: "صفحة الأنمي الحية",
     commands: [".انمي", ".أنمي", ".اخبار_انمي"],
     features: [
       { title: "الأخبار والمقالات", text: "لا تُنشر أخبار وهمية. القائمة تبقى فارغة حتى تعتمد الإدارة محتوى حقيقياً." },
@@ -64,11 +57,11 @@ const PAGES: Record<ServiceId, {
     eyebrow: "MUSASHI MANGA",
     title: "المانجا",
     lead: "قراءة المانجا من المتصفح، وتطبيق أندرويد يفتح الخدمة الحية نفسها بنفس الحساب والمكتبة.",
-    livePath: "/manga",
+    liveLabel: "صفحة المانجا الحية",
     commands: [".مانجا_ويب", ".ويب_مانجا"],
     features: [
-      { title: "القراءة من الموقع", text: "القارئ يعمل على المسار القصير /manga عندما تكون الخدمة الحية متاحة." },
-      { title: "تطبيق أندرويد", text: "التطبيق يفتح خدمة الموقع نفسها. صفحة التحميل هي /manga/download عند تشغيل الخدمة." },
+      { title: "القراءة من الموقع", text: "القارئ يعمل من صفحة المانجا عندما تكون الخدمة الحية متاحة." },
+      { title: "تطبيق أندرويد", text: "التطبيق يفتح خدمة الموقع نفسها. صفحة التحميل تظهر عند تشغيل الخدمة." },
       { title: "مكتبة واحدة", text: "الحساب والمكتبة مشتركان بين الموقع والتطبيق. لن نعرض عناوين أو فصولاً غير موجودة." },
     ],
     empties: [
@@ -89,7 +82,7 @@ export function ServiceDetailPage({ id, download = false }: { id: ServiceId; dow
   const lead = download
     ? "صفحة تحميل تطبيق أندرويد. التطبيق يفتح خدمة المانجا الحية نفسها، ولن نعرض ملفاً بديلاً."
     : page.lead;
-  const livePath = download ? "/manga/download" : page.livePath;
+  const liveLabel = download ? "صفحة تحميل التطبيق" : page.liveLabel;
   const openHref = download && service?.openHref ? downloadHref(service.openHref) : service?.openHref;
 
   return (
@@ -101,28 +94,28 @@ export function ServiceDetailPage({ id, download = false }: { id: ServiceId; dow
           <p>{lead}</p>
           <div className="mu-hero-actions">
             {available ? (
-              <a className="mu-btn-primary" href={openHref}>{download ? "افتح صفحة التحميل" : `افتح ${page.title}`}</a>
+              <OpenButton className="mu-btn-primary" href={openHref || ""}>{download ? "افتح صفحة التحميل" : `افتح ${page.title}`}</OpenButton>
             ) : (
               <span className="mu-btn-disabled" aria-disabled="true">{download ? "التحميل غير متاح حالياً" : "غير متاح حالياً"}</span>
             )}
             {id === "manga" && !download && (
-              <a className="mu-btn-secondary" href="/manga/download" onClick={(e) => { e.preventDefault(); go("/manga/download"); }}>تحميل التطبيق</a>
+              <GoButton className="mu-btn-secondary" path="/manga/download">تحميل التطبيق</GoButton>
             )}
-            <a className="mu-btn-secondary" href="/" onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
+            <GoButton className="mu-btn-secondary" path="/">العودة للرئيسية</GoButton>
           </div>
         </div>
       </div>
 
       <div className="mu-service-meta">
         <span className={`mu-status mu-status-${service?.status || "unavailable"}`}>{service?.statusLabel || "جارٍ التحقق…"}</span>
-        <span>المسار القصير للخدمة الحية: <code dir="ltr">{livePath}</code></span>
+        <span>{liveLabel}</span>
       </div>
 
       <div className="mu-feature-grid">
         {page.features.map((feature) => (
           <article className="mu-panel mu-feature-card" key={feature.title}>
             <h2>{feature.title}</h2>
-            <p>{withPaths(feature.text)}</p>
+            <p>{feature.text}</p>
           </article>
         ))}
       </div>
@@ -133,20 +126,20 @@ export function ServiceDetailPage({ id, download = false }: { id: ServiceId; dow
           <small>تُكتب داخل المحادثة</small>
         </div>
         <div className="mu-cmd-chips">
-          {page.commands.map((command) => <code dir="rtl" key={command}>{command}</code>)}
+          {page.commands.map((command) => <bdi key={command}><code dir="rtl">{command}</code></bdi>)}
         </div>
         <p className="mu-small-print">{page.note}</p>
       </div>
 
       <div className="mu-empty-grid">
         {(download && id === "manga"
-          ? [{ title: "تحميل التطبيق غير متاح", text: "صفحة /manga/download تعمل فقط مع خدمة المانجا الحية. لن نضع رابط APK بديلاً." }, ...page.empties.slice(0, 2)]
+          ? [{ title: "تحميل التطبيق غير متاح", text: "صفحة التحميل تعمل فقط مع خدمة المانجا الحية. لن نضع رابط تطبيق بديلاً." }, ...page.empties.slice(0, 2)]
           : page.empties
         ).map((item) => (
           <div className="mu-panel mu-empty" key={item.title}>
             <div className="mu-empty-symbol">◌</div>
             <h3>{item.title}</h3>
-            <p>{withPaths(item.text)}</p>
+            <p>{item.text}</p>
           </div>
         ))}
       </div>

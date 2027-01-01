@@ -282,3 +282,30 @@ test("ترويسات الأمان وعدم تسريب الأسرار", async () 
   assert.equal((await c.get("/.env")).status, 404);
   s.close();
 });
+
+test("دليل الأوامر لا يصف المحتوى بأنه بيانات تجريبية", async () => {
+  const s = await boot();
+  const c = s.client();
+  const list = await c.get("/api/commands");
+  assert.equal(list.status, 200);
+  const general = await c.get("/api/commands/general");
+  const groups = await c.get("/api/commands/groups");
+  const blob = JSON.stringify([list.json, general.json, groups.json]);
+  assert.equal(blob.includes("بيانات تجريبية"), false);
+  assert.equal(general.json.commands[0].desc, "قائمة الأوامر");
+  assert.equal(groups.json.commands[0].desc, "طرد عضو");
+  s.close();
+});
+
+test("دخول المطور المعطّل لا يكشف اسم إعداد الخادم", async () => {
+  const s = await boot({ DEV_PASSWORD_HASH: "" });
+  const c = s.client();
+  const me = await c.get("/api/dev/me");
+  assert.equal(me.json.enabled, false);
+  const login = await c.post("/api/dev/login", { password: "anything" });
+  assert.equal(login.status, 503);
+  assert.equal(login.json.error, "DISABLED");
+  assert.equal(String(login.json.message || "").includes("DEV_PASSWORD_HASH"), false);
+  assert.match(String(login.json.message || ""), /غير مفعّلة/);
+  s.close();
+});

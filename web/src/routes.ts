@@ -1,3 +1,5 @@
+import { logicalAppPath, readConfiguredBase, withBasePath } from "./basepath.js";
+
 export type RouteId =
   | "home"
   | "bot"
@@ -14,7 +16,8 @@ export type RouteId =
   | "customize"
   | "devConsole"
   | "license"
-  | "mangaDownload";
+  | "mangaDownload"
+  | "missing";
 
 export const ROUTES: { id: RouteId; path: string; label: string; group: "eco" | "bot" | "more" }[] = [
   { id: "home", path: "/", label: "الرئيسية", group: "eco" },
@@ -39,26 +42,40 @@ const BY_ID = new Map(ROUTES.map((r) => [r.id, r.path]));
 
 export function pathFor(id: string): string {
   if (id === "mangaDownload") return "/manga";
+  if (id === "missing") return "/";
   return BY_ID.get(id as RouteId) || "/";
+}
+
+export function hrefFor(path: string): string {
+  const logical = path.startsWith("/") ? path : pathFor(path);
+  return withBasePath(logical);
 }
 
 export function routeFromLocation(loc: Location = window.location): RouteId {
   const hash = loc.hash.replace(/^#/, "");
   const raw = hash.startsWith("/") ? hash : loc.pathname;
-  const clean = (raw.replace(/\/+$/, "") || "/") as string;
+  const configured = hash.startsWith("/") ? "" : readConfiguredBase();
+  const clean = logicalAppPath(raw, configured);
   if (clean === "/install") return "bot";
   if (clean === "/clanwars") return "games";
   if (clean === "/manga/download") return "mangaDownload";
-  return BY_PATH.get(clean) || "home";
+  if (BY_PATH.get(clean)) return BY_PATH.get(clean)!;
+  if (clean === "/") return "home";
+  return "missing";
 }
 
 export function go(path: string) {
-  const next = path.startsWith("/") ? path : pathFor(path);
+  const logical = path.startsWith("/") ? path : pathFor(path);
+  const next = withBasePath(logical);
   if (window.location.protocol === "file:") {
-    window.location.hash = next;
+    window.location.hash = logical;
     return;
   }
-  if (window.location.pathname !== next) window.history.pushState({}, "", next);
+  const current = (window.location.pathname.replace(/\/+$/, "") || "/");
+  const target = (next.replace(/\/+$/, "") || "/");
+  if (current !== target) window.history.pushState({}, "", next);
   window.dispatchEvent(new PopStateEvent("popstate"));
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  const shell = document.querySelector<HTMLElement>(".mu-shell");
+  if (shell && window.matchMedia("(max-width: 860px)").matches) shell.scrollTo({ top: 0, behavior: "smooth" });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
 }

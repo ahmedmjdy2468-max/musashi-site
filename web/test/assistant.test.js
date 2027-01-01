@@ -31,6 +31,24 @@ test("مساعد: قاعدة المعرفة المحلية تجيب بالعرب
   assert.ok(b.includes("أعد") || b.includes("إعادة") || b.includes("تثبيت"), "إجابة الانفصال تقترح إعادة التنصيب");
   const c = answerOffline("سؤال غريب تماماً عن الطقس في المريخ");
   assert.ok(c.includes("جرّب") || c.includes("كيف أنصّب"), "السؤال الخارج عن التغطية يوجّه لمواضيع معروفة");
+  const missing = answerOffline("فتحت صفحة غير موجودة");
+  assert.ok(missing.includes("الصفحة غير موجودة"), "سؤال المسار الناقص يذكر صفحة عدم الوجود");
+  const identity = answerOffline("من أنت");
+  assert.ok(identity.includes("مساعد موساشي"), "تعريف المساعد يذكر اسم موساشي");
+  assert.equal(identity.includes("موشي"), false);
+  const codeHelp = answerOffline("الكود ما يظهر");
+  assert.ok(codeHelp.includes("تجهيز الإقران"), "إجابة الكود تذكر زر التجهيز الظاهر");
+  assert.equal(codeHelp.includes("«تثبيت»"), false);
+  const reconnect = answerOffline("البوت انفصل ما الحل");
+  assert.ok(reconnect.includes("تجهيز الإقران"), "إجابة الانفصال تذكر زر التجهيز الظاهر");
+  assert.equal(reconnect.includes("«تثبيت»"), false);
+  const eco = answerOffline("ما هي المنظومة");
+  assert.equal(eco.includes("/bot"), false, "إجابة المنظومة لا تطبع مساراً مكشوفاً");
+  assert.ok(eco.includes("بوت واتساب"), "إجابة المنظومة تذكر خدمة البوت");
+  const capacity = answerOffline("كم عدد البوتات؟");
+  assert.ok(capacity.includes("50 بوتاً"), "إجابة السعة تذكر الحد الظاهر");
+  assert.equal(capacity.includes("MAX_BOTS"), false, "إجابة السعة لا تطبع اسم إعداد الخادم");
+  assert.ok(answerOffline("كم عدد البوتات؟", 3).includes("3 بوتات"), "إجابة السعة تتبع حد الخادم الحقيقي");
 });
 
 test("مساعد: الواجهة تعمل بلا مفتاح — مصدر kb — وتنظّف السؤال", async () => {
@@ -59,6 +77,7 @@ test("مساعد: نقطة النهاية — إجابة 200، سؤال فارغ
     assert.equal(ok.json.ok, true);
     assert.equal(ok.json.source, "kb");
     assert.ok(ok.json.reply.includes("50"), "الإجابة تذكر الحد الأقصى 50");
+    assert.equal(String(ok.json.reply).includes("MAX_BOTS"), false, "الإجابة لا تطبع اسم إعداد الخادم");
 
     const empty = await c.post("/api/assistant", { question: "   " });
     assert.equal(empty.status, 400);

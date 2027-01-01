@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { cleanBasePath } from "../src/basepath.js";
 
 const bool = (v, d = false) => (v === undefined ? d : /^(1|true|yes|on)$/i.test(String(v)));
 
@@ -23,6 +24,7 @@ export function loadConfig(env = process.env, overrides = {}) {
     cookieSecure: env.COOKIE_SECURE === undefined ? "auto" : bool(env.COOKIE_SECURE),
     allowedOrigins: (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
     distDir: env.DIST_DIR || "./dist",
+    basePath: cleanBasePath(env.BASE_PATH),
     extraBadWordsFile: env.BAD_WORDS_FILE || "",
     // المساعد الذكي: مفتاح اختياري لأي واجهة متوافقة مع OpenAI (مثل Groq). بدونه يعمل بقاعدة المعرفة المحلية.
     aiKey: env.AI_KEY || "",

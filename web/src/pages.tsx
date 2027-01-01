@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, get, post, patch, del, listen, fmtDate, fmtTime, type J } from "./api";
+import { attemptsLeftText, commandsSummary } from "./arabicCount.js";
 import type { Owner } from "./useOwner";
+import { OpenButton } from "./actions";
 
 type Common = { owner: Owner; goTo: (id: string) => void; toast: (m: string) => void };
 
 const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : "حدث خطأ غير متوقع.");
 
-function Empty({ symbol, title, text }: { symbol: string; title: string; text: string }) {
+const SearchMark = (
+  <svg className="mu-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M16 16.5 20.5 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+);
+
+function Empty({ symbol, title, text }: { symbol: ReactNode; title: string; text: string }) {
   return (
     <div className="mu-empty"><div className="mu-empty-symbol">{symbol}</div><h3>{title}</h3><p>{text}</p></div>
   );
@@ -85,14 +91,14 @@ export function ConnectPanel({ goTo, toast, onPhase }: Common & { onPhase: (p: P
       </form>
       <Err text={error} />
 
-      {phase === "active" && <div className="mu-state-banner ready"><strong>البوت مفعّل ✅</strong><span>هذا الرقم منصَّب ومتصل. لا حاجة لتنصيب جديد.</span><button className="mu-btn-secondary" type="button" onClick={() => goTo("dashboard")}>ادخل لوحة التحكم</button></div>}
-      {phase === "closed" && <div className="mu-state-banner warn"><strong>انقطع الاتصال أثناء الإقران ⚠️</strong><span>اضغط «تجهيز الإقران» للمحاولة من جديد.</span></div>}
-      {phase === "ready" && <div className="mu-state-banner ready"><strong>✅ تم ربط بوتك بنجاح</strong><span>يمكنك الآن الدخول إلى لوحة التحكم.</span><button className="mu-btn-primary" type="button" onClick={() => goTo("dashboard")}>ادخل لوحة التحكم</button></div>}
+      {phase === "active" && <div className="mu-state-banner ready" role="status"><strong>البوت مفعّل ✅</strong><span>هذا الرقم منصَّب ومتصل. لا حاجة لتنصيب جديد.</span><button className="mu-btn-secondary" type="button" onClick={() => goTo("dashboard")}>ادخل لوحة التحكم</button></div>}
+      {phase === "closed" && <div className="mu-state-banner warn" role="status"><strong>انقطع الاتصال أثناء الإقران ⚠️</strong><span>اضغط «تجهيز الإقران» للمحاولة من جديد.</span></div>}
+      {phase === "ready" && <div className="mu-state-banner ready" role="status"><strong>✅ تم ربط بوتك بنجاح</strong><span>يمكنك الآن الدخول إلى لوحة التحكم.</span><button className="mu-btn-primary" type="button" onClick={() => goTo("dashboard")}>ادخل لوحة التحكم</button></div>}
 
       <div className={`mu-code-slot ${phase === "pair" ? "live" : ""}`}>
         <div>
           <strong>رمز الإقران</strong>
-          <small>{phase === "pair" ? "أدخله في واتساب الآن." : phase === "waiting" ? "بانتظار رمز الإقران من البوت…" : "يظهر هنا بعد تجهيز الإقران."}</small>
+          <small role="status">{phase === "pair" ? "أدخله في واتساب الآن." : phase === "waiting" ? "بانتظار رمز الإقران من البوت…" : "يظهر هنا بعد تجهيز الإقران."}</small>
         </div>
         <span className="mu-code-value" dir="ltr" aria-live="polite">{phase === "pair" ? code : "········"}</span>
         {phase === "pair" && <button className="mu-btn-quiet" type="button" onClick={() => { void navigator.clipboard?.writeText(code); toast("تم نسخ الرمز."); }}>نسخ</button>}
@@ -120,6 +126,7 @@ function LoginFlow({ owner, goTo }: { owner: Owner; goTo: Common["goTo"] }) {
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
   const [disc, setDisc] = useState(false);
+  useEffect(() => { if (step === 2) document.getElementById("mu-login-code")?.focus(); }, [step]);
 
   const request = async (e: FormEvent) => {
     e.preventDefault(); setError(""); setBusy(true);
@@ -132,7 +139,7 @@ function LoginFlow({ owner, goTo }: { owner: Owner; goTo: Common["goTo"] }) {
     try { await post("/api/auth/verify", { phone, code }); await owner.refresh(); }
     catch (err) {
       if (err instanceof ApiError && err.data?.disconnected) setDisc(true);
-      setError(errMsg(err) + (err instanceof ApiError && err.data?.attemptsLeft != null ? ` (متبقي ${err.data.attemptsLeft} محاولات)` : ""));
+      setError(errMsg(err) + (err instanceof ApiError && err.data?.attemptsLeft != null ? ` (${attemptsLeftText(err.data.attemptsLeft)})` : ""));
     }
     setBusy(false);
   };
@@ -145,14 +152,14 @@ function LoginFlow({ owner, goTo }: { owner: Owner; goTo: Common["goTo"] }) {
         <form onSubmit={request}>
           <label className="mu-field-label" htmlFor="mu-login-phone">رقمك المسجّل عند التنصيب</label>
           <div className="mu-phone-wrap">
-            <input className="mu-phone-input" id="mu-login-phone" dir="ltr" inputMode="tel" placeholder="رمز الدولة ثم الرقم" value={phone} onChange={(e) => setPhone(e.currentTarget.value)} required />
+            <input className="mu-phone-input" id="mu-login-phone" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="رمز الدولة ثم الرقم" value={phone} onChange={(e) => setPhone(e.currentTarget.value)} required />
             <button className="mu-btn-primary" type="submit" disabled={busy || !phone.trim()}>إرسال الكود</button>
           </div>
           <p className="mu-small-print">سيصلك كود من 6 أرقام على واتساب عبر البوت الرئيسي.</p>
         </form>
       ) : (
         <form onSubmit={verify}>
-          <div className="mu-inline-alert">{info}</div>
+          <div className="mu-inline-alert" role="status">{info}</div>
           <label className="mu-field-label" htmlFor="mu-login-code">كود التحقق (6 أرقام)</label>
           <div className="mu-phone-wrap">
             <input className="mu-phone-input mu-otp" id="mu-login-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" value={code} onChange={(e) => setCode(e.currentTarget.value.replace(/\D/g, ""))} required />
@@ -255,8 +262,8 @@ export function CommandsPage() {
 
   return (
     <section className="mu-page">
-      <Head eyebrow="COMMAND LIBRARY" title="دليل الأوامر" text={data ? `${data.total} أمراً في ${data.categories.length} تصنيفات.` : "جارٍ التحميل…"}
-        aside={<label className="mu-search"><span aria-hidden="true">⌕</span><input dir="auto" value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="ابحث في الأوامر أو التصنيفات" aria-label="ابحث في الأوامر أو التصنيفات" /></label>} />
+      <Head eyebrow="COMMAND LIBRARY" title="دليل الأوامر" text={data ? commandsSummary(data.total, data.categories.length) : "جارٍ التحميل…"}
+        aside={<label className="mu-search"><svg className="mu-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M16 16.5 20.5 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg><input dir="auto" value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="ابحث في الأوامر أو التصنيفات" aria-label="ابحث في الأوامر أو التصنيفات" /></label>} />
       <Err text={err} />
       {open ? (
         <div className="mu-panel mu-panel-inner">
@@ -266,7 +273,7 @@ export function CommandsPage() {
               const arabic = /[\u0600-\u06FF]/.test(String(c.name || ""));
               return <li key={c.name}><code dir={arabic ? "rtl" : "ltr"}>{c.name}</code><span>{c.desc || "—"}</span></li>;
             })}</ul>
-          ) : <Empty symbol="⌕" title="لا أوامر مطابقة" text="جرّب كلمة أخرى، أو ارجع إلى التصنيفات." />}
+          ) : <Empty symbol={SearchMark} title="لا أوامر مطابقة" text="جرّب كلمة أخرى، أو ارجع إلى التصنيفات." />}
         </div>
       ) : (
         <div className="mu-categories">
@@ -276,7 +283,7 @@ export function CommandsPage() {
               <div className="mu-category-more">اضغط لعرض الأوامر ووصفها</div>
             </button>
           ))}
-          {data && cats.length === 0 && <div className="mu-panel" style={{ gridColumn: "1 / -1" }}><Empty symbol="⌕" title="لا توجد تصنيفات" text="لا نتائج مطابقة، أو لم تُحمَّل الأوامر من البوت بعد." /></div>}
+          {data && cats.length === 0 && <div className="mu-panel" style={{ gridColumn: "1 / -1" }}><Empty symbol={SearchMark} title="لا توجد تصنيفات" text="لا نتائج مطابقة، أو لم تُحمَّل الأوامر من البوت بعد." /></div>}
         </div>
       )}
     </section>
@@ -331,7 +338,7 @@ export function GroupChatPage() {
         <form className="mu-panel mu-panel-inner mu-login" onSubmit={join}>
           <div className="mu-panel-title"><h2>ادخل الغرفة</h2></div>
           <label className="mu-field-label" htmlFor="mu-chat-name">اسمك (2–24 حرفاً)</label>
-          <input className="mu-phone-input" id="mu-chat-name" maxLength={24} value={name} onChange={(e) => setName(e.currentTarget.value)} required />
+          <input className="mu-phone-input" id="mu-chat-name" maxLength={24} autoComplete="nickname" value={name} onChange={(e) => setName(e.currentTarget.value)} required />
           <label className="mu-field-label" htmlFor="mu-chat-av">صورة (اختيارية)</label>
           <div className="mu-actions-row mu-chat-avatar-row">
             <label className="mu-btn-secondary mu-file-btn">اختيار صورة<input id="mu-chat-av" type="file" accept="image/png,image/jpeg,image/webp" onChange={async (e) => { const f = e.currentTarget.files?.[0]; if (f) { try { setAvatar(await shrinkAvatar(f)); } catch { setErr("تعذّر قراءة الصورة."); } } }} /></label>
@@ -415,7 +422,7 @@ export function ComplaintsPage({ owner }: Common) {
           <textarea className="mu-phone-input mu-textarea" id="mu-c-text" rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.currentTarget.value)} required />
           <label className="mu-field-label" htmlFor="mu-c-contact">وسيلة تواصل اختيارية</label>
           <input className="mu-phone-input" id="mu-c-contact" dir="ltr" maxLength={40} value={contact} onChange={(e) => setContact(e.currentTarget.value)} />
-          <Err text={err} />{ok && <div className="mu-inline-alert">{ok}</div>}
+          <Err text={err} />{ok && <div className="mu-inline-alert" role="status">{ok}</div>}
           <div className="mu-actions-row" style={{ marginTop: 12 }}><button className="mu-btn-primary" type="submit" disabled={text.trim().length < 10}>إرسال</button></div>
         </form>
         <div className="mu-panel mu-panel-inner">
@@ -487,7 +494,7 @@ export function ChannelPage() {
       <Head eyebrow="OFFICIAL CHANNEL" title="قناة البوت" text="القناة الرسمية على واتساب وإعلانات المطور." />
       <div className="mu-panel mu-panel-inner" style={{ marginBottom: 14 }}>
         <div className="mu-panel-title"><h2>📢 قناة واتساب الرسمية</h2></div>
-        {c?.url ? <a className="mu-btn-primary" href={c.url} target="_blank" rel="noopener noreferrer">فتح القناة</a>
+        {c?.url ? <OpenButton className="mu-btn-primary" href={c.url} newTab>فتح القناة</OpenButton>
           : <Empty symbol="📢" title="القناة غير متاحة حالياً" text="رابط القناة غير متاح حالياً. لن نعرض رابطاً طويلاً أو غير مكتمل." />}
       </div>
       <div className="mu-panel mu-panel-inner">
@@ -522,7 +529,7 @@ export function DevConsolePage({ toast }: Common) {
       {auth === null ? null : !auth ? (
         <form className="mu-panel mu-panel-inner mu-login" onSubmit={login}>
           <div className="mu-panel-title"><h2>🔐 دخول المطور</h2></div>
-          {!enabled && <div className="mu-form-error">لوحة المطور غير مفعّلة: اضبط DEV_PASSWORD_HASH في الخادم.</div>}
+          {!enabled && <div className="mu-inline-alert" role="status">لوحة المطور غير مفعّلة على هذا الخادم.</div>}
           <label className="mu-field-label" htmlFor="mu-dev-pw">كلمة السر</label>
           <div className="mu-phone-wrap"><input className="mu-phone-input" id="mu-dev-pw" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.currentTarget.value)} required />
             <button className="mu-btn-primary" type="submit" disabled={!pw || !enabled}>دخول</button></div>
@@ -587,10 +594,10 @@ function DevComplaints({ toast }: { toast: (m: string) => void }) {
         <ul className="mu-ticket-list">{items.map((c: J) => (
           <li key={c.id}>
             <div className="mu-ticket-head"><b>{c.typeLabel}</b>
-              <select className="mu-mini-select" value={c.status} onChange={(e) => void save(c.id, { status: e.currentTarget.value })}>{Object.entries(STATUS_AR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+              <select className="mu-mini-select" aria-label={`حالة الشكوى: ${c.typeLabel}`} value={c.status} onChange={(e) => void save(c.id, { status: e.currentTarget.value })}>{Object.entries(STATUS_AR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
             <p>{c.text}</p>{c.hasContact && <small>وسيلة تواصل محفوظة لدى المطور.</small>}
             {c.reply && <div className="mu-dev-reply"><b>ردك:</b> {c.reply}</div>}
-            <div className="mu-chat-compose"><input className="mu-phone-input" placeholder="اكتب رداً…" value={reply[c.id] ?? ""} onChange={(e) => { const v = e.currentTarget.value; setReply((r) => ({ ...r, [c.id]: v })); }} />
+            <div className="mu-chat-compose"><input className="mu-phone-input" aria-label="رد على الشكوى" placeholder="اكتب رداً…" value={reply[c.id] ?? ""} onChange={(e) => { const v = e.currentTarget.value; setReply((r) => ({ ...r, [c.id]: v })); }} />
               <button className="mu-btn-secondary" type="button" disabled={!reply[c.id]?.trim()} onClick={() => void save(c.id, { reply: reply[c.id] })}>رد</button></div>
             <small>{fmtDate(c.ts)}</small>
           </li>))}
@@ -618,7 +625,7 @@ function DevChats({ toast }: { toast: (m: string) => void }) {
       <div className="mu-panel mu-chat-room">
         {!sel ? <Empty symbol="💬" title="اختر محادثة" text="" /> : <>
           <div className="mu-chat-list">{msgs.map((m) => <div key={m.id} className={`mu-msg ${m.from === "dev" ? "mine dev" : ""}`}><div className="mu-bubble"><div className="mu-msg-meta"><b>{m.from === "dev" ? "أنت" : "صاحب البوت"}</b><time>{fmtTime(m.ts)}</time></div><p>{m.text}</p></div></div>)}</div>
-          <form className="mu-chat-compose" onSubmit={send}><input className="mu-phone-input" value={text} onChange={(e) => setText(e.currentTarget.value)} maxLength={1000} placeholder="رد…" /><button className="mu-btn-primary" type="submit">إرسال</button></form></>}
+          <form className="mu-chat-compose" onSubmit={send}><input className="mu-phone-input" aria-label="رد المطور" value={text} onChange={(e) => setText(e.currentTarget.value)} maxLength={1000} placeholder="رد…" /><button className="mu-btn-primary" type="submit">إرسال</button></form></>}
       </div>
     </div>
   );
@@ -631,7 +638,7 @@ function DevAnnounce({ toast }: { toast: (m: string) => void }) {
   return (
     <div className="mu-panel mu-panel-inner">
       <div className="mu-panel-title"><h2>الإعلانات</h2></div>
-      <form className="mu-chat-compose" onSubmit={add}><input className="mu-phone-input" maxLength={500} value={text} onChange={(e) => setText(e.currentTarget.value)} placeholder="نص الإعلان…" /><button className="mu-btn-primary" type="submit" disabled={!text.trim()}>نشر</button></form>
+      <form className="mu-chat-compose" onSubmit={add}><input className="mu-phone-input" aria-label="نص الإعلان" maxLength={500} value={text} onChange={(e) => setText(e.currentTarget.value)} placeholder="نص الإعلان…" /><button className="mu-btn-primary" type="submit" disabled={!text.trim()}>نشر</button></form>
       <ul className="mu-ticket-list" style={{ marginTop: 14 }}>{items.map((a: J) => <li key={a.id}><p>{a.text}</p><small>{fmtDate(a.ts)}</small> <button className="mu-btn-quiet danger" type="button" onClick={async () => { await del(`/api/dev/announcements/${a.id}`); void reload(); }}>حذف</button></li>)}</ul>
     </div>
   );

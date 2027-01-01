@@ -12,6 +12,7 @@ import { BAD_WORDS } from "./badwords.js";
 import { askAssistant, answerOffline } from "./assistant.js";
 import { ecosystemStatus } from "./ecosystem.js";
 import { cleanChannelUrl } from "./links.js";
+import { detectMountedAssetBase } from "../src/basepath.js";
 
 const DAY = 86_400_000;
 const OWNER_TTL = 30 * DAY;
@@ -120,6 +121,24 @@ export function createApp({ cfg, store, adapter }) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", cfg.trustProxy);
+
+  app.use((req, _res, next) => {
+    const original = req.path || "/";
+    const base = cfg.basePath || detectMountedAssetBase(original);
+    req.musashiBase = base;
+    if (base && (req.url === base || req.url.startsWith(`${base}/`) || req.url.startsWith(`${base}?`))) {
+      const stripped = req.url.slice(base.length) || "/";
+      req.url = stripped.startsWith("/") || stripped.startsWith("?") ? stripped : `/${stripped}`;
+      const originalUrl = req.originalUrl || req.url;
+      if (originalUrl === base || originalUrl.startsWith(`${base}/`) || originalUrl.startsWith(`${base}?`)) {
+        const strippedOriginal = originalUrl.slice(base.length) || "/";
+        req.originalUrl = strippedOriginal.startsWith("/") || strippedOriginal.startsWith("?") ? strippedOriginal : `/${strippedOriginal}`;
+      }
+      delete req._parsedUrl;
+      delete req._parsedOriginalUrl;
+    }
+    next();
+  });
 
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -399,7 +418,7 @@ export function createApp({ cfg, store, adapter }) {
       const out = await askAssistant({ question, history }, cfg);
       return res.json({ ok: true, reply: out.reply, source: out.source });
     } catch {
-      return res.json({ ok: true, reply: answerOffline(question), source: "kb" });
+      return res.json({ ok: true, reply: answerOffline(question, cfg.maxBots), source: "kb" });
     }
   });
 
@@ -467,7 +486,7 @@ export function createApp({ cfg, store, adapter }) {
 
   // ───────── لوحة المطور ─────────
   app.post("/api/dev/login", limit("dev-login-ip", 20, 15 * 60_000), (req, res) => {
-    if (!cfg.devPasswordHash) return bad(res, 503, "DISABLED", "لوحة المطور غير مفعّلة (DEV_PASSWORD_HASH غير مضبوط).");
+    if (!cfg.devPasswordHash) return bad(res, 503, "DISABLED", "لوحة المطور غير مفعّلة على هذا الخادم.");
     const lock = devLock.check("global");
     if (lock.locked) return bad(res, 423, "LOCKED", "قُفل دخول المطور مؤقتاً.", { retryAfter: lock.retryAfter });
     if (!verifyPassword(req.body?.password ?? "", cfg.devPasswordHash)) {
@@ -602,12 +621,26 @@ export function createApp({ cfg, store, adapter }) {
   // ───────── الملفات الثابتة (الواجهة) ─────────
   const dist = path.resolve(cfg.distDir);
   if (fs.existsSync(dist)) {
+    const indexPath = path.join(dist, "index.html");
+    const sendIndex = (req, res) => {
+      res.setHeader("Cache-Control", "no-cache");
+      const base = req.musashiBase || "";
+      let html = fs.readFileSync(indexPath, "utf8");
+      const pinned = cfg.basePath || "/";
+      html = html.replace(/name="musashi-base" content="[^"]*"/, `name="musashi-base" content="${pinned}"`);
+      if (base) {
+        html = html
+          .replaceAll('"/assets/', `"${base}/assets/`)
+          .replaceAll('"/load-fonts.js"', `"${base}/load-fonts.js"`)
+          .replaceAll('"/images/', `"${base}/images/`);
+      }
+      res.type("html").send(html);
+    };
     app.use("/assets", express.static(path.join(dist, "assets"), { immutable: true, maxAge: "1y" }));
     app.use(express.static(dist, { maxAge: "1h", index: false }));
     app.use((req, res) => {
       if (req.method !== "GET") return res.status(404).end();
-      res.setHeader("Cache-Control", "no-cache");
-      res.sendFile(path.join(dist, "index.html"));
+      sendIndex(req, res);
     });
   }
 
