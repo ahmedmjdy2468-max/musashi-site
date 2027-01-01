@@ -3,7 +3,7 @@ import { post } from "./api";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const WELCOME: Msg = { role: "assistant", content: "هلا! أنا مساعد موشي 🤖\nاسألني عن التنصيب، كود الربط، الدخول للوحة، أو أي مشكلة تواجهها — أرشدك خطوة بخطوة." };
+const WELCOME: Msg = { role: "assistant", content: "هلا! أنا مساعد موساشي 🤖\nاسألني عن التنصيب، كود الربط، الدخول للوحة، أو أي مشكلة تواجهها — أرشدك خطوة بخطوة." };
 const QUICK = ["كيف أنصّب البوت؟", "الكود ما يظهر", "البوت انفصل، ما الحل؟", "كيف أدخل لوحتي؟"];
 
 /** أداة عائمة للمساعد الذكي — متاحة في كل صفحات الموقع. */
@@ -85,7 +85,7 @@ export function Assistant() {
       {open && (
         <section ref={panelRef} className="mu-ai-panel" id="mu-ai-panel" role="dialog" aria-modal="true" aria-label="المساعد الذكي للتنصيب">
           <header className="mu-ai-head">
-            <div className="mu-ai-title"><span className="mu-ai-dot" /> مساعد موشي الذكي</div>
+            <div className="mu-ai-title"><span className="mu-ai-dot" /> مساعد موساشي الذكي</div>
             <button ref={closeRef} className="mu-ai-close" type="button" aria-label="إغلاق المساعد" onClick={() => setOpen(false)}>✕</button>
           </header>
           <div className="mu-ai-list" ref={listRef}>

@@ -33,6 +33,9 @@ test("مساعد: قاعدة المعرفة المحلية تجيب بالعرب
   assert.ok(c.includes("جرّب") || c.includes("كيف أنصّب"), "السؤال الخارج عن التغطية يوجّه لمواضيع معروفة");
   const missing = answerOffline("فتحت صفحة غير موجودة");
   assert.ok(missing.includes("الصفحة غير موجودة"), "سؤال المسار الناقص يذكر صفحة عدم الوجود");
+  const identity = answerOffline("من أنت");
+  assert.ok(identity.includes("MUSASHI"), "تعريف المساعد يذكر هوية MUSASHI");
+  assert.equal(identity.includes("موشي"), false);
 });
 
 test("مساعد: الواجهة تعمل بلا مفتاح — مصدر kb — وتنظّف السؤال", async () => {

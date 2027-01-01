@@ -232,11 +232,15 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .mu-empty { min-height: 140px; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 20px; }
 .mu-empty-symbol { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 13px; color: var(--accent); background: var(--accent-wash); }
+.mu-empty-symbol .mu-search-icon { width: 20px; height: 20px; color: var(--accent); }
 .mu-empty h3 { margin: 0; }
 .mu-empty p { max-width: 420px; margin: 6px 0 0; color: var(--muted); line-height: 1.8; }
 
 .mu-search { width: min(100%, 350px); min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-soft); }
 .mu-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); }
+.mu .mu-search input:focus-visible { outline: 0; }
+.mu-search:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; border-color: var(--accent); }
+.mu-search-icon { width: 16px; height: 16px; flex: none; color: var(--muted); }
 .mu-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 16px; }
 .mu-category { padding: 15px 16px; }
 .mu-category-btn { text-align: right; cursor: pointer; width: 100%; color: inherit; }

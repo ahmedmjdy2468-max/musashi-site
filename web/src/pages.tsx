@@ -7,7 +7,11 @@ type Common = { owner: Owner; goTo: (id: string) => void; toast: (m: string) => 
 
 const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : "حدث خطأ غير متوقع.");
 
-function Empty({ symbol, title, text }: { symbol: string; title: string; text: string }) {
+const SearchMark = (
+  <svg className="mu-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M16 16.5 20.5 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+);
+
+function Empty({ symbol, title, text }: { symbol: ReactNode; title: string; text: string }) {
   return (
     <div className="mu-empty"><div className="mu-empty-symbol">{symbol}</div><h3>{title}</h3><p>{text}</p></div>
   );
@@ -257,7 +261,7 @@ export function CommandsPage() {
   return (
     <section className="mu-page">
       <Head eyebrow="COMMAND LIBRARY" title="دليل الأوامر" text={data ? `${data.total} أمراً في ${data.categories.length} تصنيفات.` : "جارٍ التحميل…"}
-        aside={<label className="mu-search"><span aria-hidden="true">⌕</span><input dir="auto" value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="ابحث في الأوامر أو التصنيفات" aria-label="ابحث في الأوامر أو التصنيفات" /></label>} />
+        aside={<label className="mu-search"><svg className="mu-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M16 16.5 20.5 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg><input dir="auto" value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="ابحث في الأوامر أو التصنيفات" aria-label="ابحث في الأوامر أو التصنيفات" /></label>} />
       <Err text={err} />
       {open ? (
         <div className="mu-panel mu-panel-inner">
@@ -267,7 +271,7 @@ export function CommandsPage() {
               const arabic = /[\u0600-\u06FF]/.test(String(c.name || ""));
               return <li key={c.name}><code dir={arabic ? "rtl" : "ltr"}>{c.name}</code><span>{c.desc || "—"}</span></li>;
             })}</ul>
-          ) : <Empty symbol="⌕" title="لا أوامر مطابقة" text="جرّب كلمة أخرى، أو ارجع إلى التصنيفات." />}
+          ) : <Empty symbol={SearchMark} title="لا أوامر مطابقة" text="جرّب كلمة أخرى، أو ارجع إلى التصنيفات." />}
         </div>
       ) : (
         <div className="mu-categories">
@@ -277,7 +281,7 @@ export function CommandsPage() {
               <div className="mu-category-more">اضغط لعرض الأوامر ووصفها</div>
             </button>
           ))}
-          {data && cats.length === 0 && <div className="mu-panel" style={{ gridColumn: "1 / -1" }}><Empty symbol="⌕" title="لا توجد تصنيفات" text="لا نتائج مطابقة، أو لم تُحمَّل الأوامر من البوت بعد." /></div>}
+          {data && cats.length === 0 && <div className="mu-panel" style={{ gridColumn: "1 / -1" }}><Empty symbol={SearchMark} title="لا توجد تصنيفات" text="لا نتائج مطابقة، أو لم تُحمَّل الأوامر من البوت بعد." /></div>}
         </div>
       )}
     </section>

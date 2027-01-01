@@ -15,4 +15,9 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.equal(pages.includes("المسار القصير"), false);
   assert.equal(pages.includes("المسار القصير /manga"), false);
   assert.match(pages, /صفحة المانجا الحية/);
+  const assistant = readFileSync(new URL("../src/Assistant.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/musashi.css", import.meta.url), "utf8");
+  assert.equal(assistant.includes("موشي"), false);
+  assert.match(assistant, /مساعد موساشي/);
+  assert.match(css, /\.mu-search:focus-within/);
 });
