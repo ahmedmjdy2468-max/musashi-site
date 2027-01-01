@@ -142,7 +142,7 @@ export function LicensePage() {
           <span>المصدر الأصلي: <bdi dir="ltr">Al-Jin WhatsApp Bot</bdi></span>
           <OpenButton className="mu-btn-secondary" href="https://github.com/themalik-g/al-jin-whatsapp-bot" newTab>فتح المصدر الأصلي</OpenButton>
         </p>
-        <p className="mu-license-copy"><span>حقوق النشر:</span> <bdi dir="ltr">MALIK</bdi> <span>و</span> <bdi dir="ltr">Ahmed (Musashi)</bdi> <bdi dir="ltr">2026.</bdi></p>
+        <p className="mu-license-copy"><span>حقوق النشر:</span> <bdi dir="ltr">MALIK</bdi> <span>و</span> <span className="mu-license-keep"><bdi dir="ltr">Ahmed (Musashi)</bdi> <bdi dir="ltr">2026.</bdi></span></p>
         <p>النص الكامل في ملف <bdi dir="ltr">LICENSE</bdi> داخل المستودع. رخصة <bdi dir="ltr">MIT</bdi> تسمح بالاستخدام مع الإبقاء على إشعار الحقوق.</p>
       </div>
     </section>

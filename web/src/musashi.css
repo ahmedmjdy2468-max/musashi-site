@@ -203,6 +203,7 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-license p:last-child { margin-bottom: 0; }
 .mu-license-source { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .mu-license-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.mu-license-keep { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .mu-license code, .mu-license a { direction: ltr; unicode-bidi: isolate; }
 .mu-license code { display: inline-block; max-width: 100%; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 .mu-cmd-list code { font-family: inherit; unicode-bidi: isolate; }
