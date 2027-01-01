@@ -96,7 +96,7 @@ export function Assistant() {
                 ))}
               </div>
             ))}
-            {busy && <div className="mu-ai-msg assistant mu-ai-typing"><p>يكتب الآن…</p></div>}
+            {busy && <div className="mu-ai-msg assistant mu-ai-typing" role="status"><p>يكتب الآن…</p></div>}
           </div>
           <div className="mu-ai-quick">
             {QUICK.map((q) => (

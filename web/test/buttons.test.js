@@ -51,4 +51,11 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(shell, /className="mu-content" id="mu-main" tabIndex=\{-1\}/);
   assert.match(css, /\.mu-content \{ scroll-margin-top: 84px; \}/);
   assert.equal(shell.includes('<main className="mu-main" id="mu-main"'), false);
+  assert.match(ownerPages, /className="mu-inline-alert" role="status">\{info\}/);
+  assert.match(ownerPages, /className="mu-inline-alert" role="status">\{ok\}/);
+  assert.match(ownerPages, /role="status">لوحة المطور غير مفعّلة على هذا الخادم/);
+  assert.match(ownerPages, /id="mu-chat-name"[^>]*autoComplete="nickname"/);
+  assert.match(ownerPages, /getElementById\("mu-login-code"\)\?\.focus\(\)/);
+  const assistantLive = readFileSync(new URL("../src/Assistant.tsx", import.meta.url), "utf8");
+  assert.match(assistantLive, /mu-ai-typing" role="status"/);
 });
