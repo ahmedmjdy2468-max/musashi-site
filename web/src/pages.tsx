@@ -309,7 +309,7 @@ export function GroupChatPage() {
   const [msgs, setMsgs] = useState<J[]>([]);
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
-  const end = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { get("/api/chat/me").then((r) => setMe(r.joined ? r.me : null)).catch(() => setMe(null)); }, []);
   useEffect(() => {
@@ -320,7 +320,10 @@ export function GroupChatPage() {
       delete: (d) => setMsgs((l) => l.filter((m) => m.id !== d.id)),
     });
   }, [me]);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length]);
+  useEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [msgs.length]);
 
   const join = async (e: FormEvent) => {
     e.preventDefault(); setErr("");
@@ -335,21 +338,23 @@ export function GroupChatPage() {
     <section className="mu-page">
       <Head eyebrow="GROUP CHAT" title="الشات الجماعي" text="غرفة لحظية لمجتمع البوت. الروابط والألفاظ المسيئة ممنوعة." />
       {me === undefined ? null : !me ? (
-        <form className="mu-panel mu-panel-inner mu-login" onSubmit={join}>
+        <form className="mu-panel mu-panel-inner mu-login mu-chat-join" onSubmit={join}>
           <div className="mu-panel-title"><h2>ادخل الغرفة</h2></div>
           <label className="mu-field-label" htmlFor="mu-chat-name">اسمك (2–24 حرفاً)</label>
           <input className="mu-phone-input" id="mu-chat-name" maxLength={24} autoComplete="nickname" value={name} onChange={(e) => setName(e.currentTarget.value)} required />
-          <label className="mu-field-label" htmlFor="mu-chat-av">صورة (اختيارية)</label>
-          <div className="mu-actions-row mu-chat-avatar-row">
-            <label className="mu-btn-secondary mu-file-btn">اختيار صورة<input id="mu-chat-av" type="file" accept="image/png,image/jpeg,image/webp" onChange={async (e) => { const f = e.currentTarget.files?.[0]; if (f) { try { setAvatar(await shrinkAvatar(f)); } catch { setErr("تعذّر قراءة الصورة."); } } }} /></label>
-            {avatar && <Avatar src={avatar} name={name || "؟"} />}
+          <div className="mu-chat-join-photo">
+            <label className="mu-field-label" htmlFor="mu-chat-av">صورة (اختيارية)</label>
+            <div className="mu-actions-row mu-chat-avatar-row">
+              <label className="mu-btn-secondary mu-file-btn">اختيار صورة<input id="mu-chat-av" type="file" accept="image/png,image/jpeg,image/webp" onChange={async (e) => { const f = e.currentTarget.files?.[0]; if (f) { try { setAvatar(await shrinkAvatar(f)); } catch { setErr("تعذّر قراءة الصورة."); } } }} /></label>
+              {avatar && <Avatar src={avatar} name={name || "؟"} />}
+            </div>
           </div>
           <Err text={err} />
-          <div className="mu-actions-row" style={{ marginTop: 12 }}><button className="mu-btn-primary" type="submit" disabled={name.trim().length < 2}>دخول</button></div>
+          <div className="mu-actions-row mu-chat-join-submit"><button className="mu-btn-primary" type="submit" disabled={name.trim().length < 2}>دخول</button></div>
         </form>
       ) : (
         <div className="mu-panel mu-chat-room">
-          <div className="mu-chat-list" role="log" aria-live="polite">
+          <div className="mu-chat-list" role="log" aria-live="polite" ref={listRef}>
             {msgs.length === 0 && <Empty symbol="💬" title="الغرفة هادئة" text="كن أول من يكتب." />}
             {msgs.map((m) => (
               <div key={m.id} className={`mu-msg ${m.uid === me.id ? "mine" : ""} ${m.dev ? "dev" : ""}`}>
@@ -360,7 +365,6 @@ export function GroupChatPage() {
                 </div>
               </div>
             ))}
-            <div ref={end} />
           </div>
           <form className="mu-chat-compose" onSubmit={send}>
             <input className="mu-phone-input" maxLength={300} value={text} onChange={(e) => setText(e.currentTarget.value)} placeholder="اكتب رسالة…" aria-label="رسالة" />
@@ -449,10 +453,13 @@ export function DevChatPage({ owner, goTo }: Common) {
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
   const authed = Boolean(owner.me?.authenticated);
-  const end = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (authed) get("/api/owner/devchat").then((r) => setMsgs(r.messages)).catch(() => {}); }, [authed]);
   useEffect(() => { if (!authed) return; return listen("/api/owner/stream", { devchat: (m) => setMsgs((l) => [...l, m]) }); }, [authed]);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length]);
+  useEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [msgs.length]);
   const send = async (e: FormEvent) => {
     e.preventDefault(); const t = text.trim(); if (!t) return; setErr("");
     try { const r = await post("/api/owner/devchat", { text: t }); setMsgs((l) => [...l, r.message]); setText(""); } catch (x) { setErr(errMsg(x)); }
@@ -461,17 +468,16 @@ export function DevChatPage({ owner, goTo }: Common) {
     <section className="mu-page">
       <Head eyebrow="DEVELOPER CONTACT" title="محادثة المطور" text="محادثة خاصة بينك وبين المطور، لا يراها غيركما." />
       {!authed ? (
-        <div className="mu-panel mu-panel-inner"><Empty symbol="🔐" title="تحتاج الدخول أولاً" text="هذه المحادثة متاحة لأصحاب البوتات بعد دخول لوحة التحكم." />
+        <div className="mu-panel mu-panel-inner mu-devchat-gate"><Empty symbol="🔐" title="تحتاج الدخول أولاً" text="هذه المحادثة متاحة لأصحاب البوتات بعد دخول لوحة التحكم." />
           <div className="mu-actions-row" style={{ justifyContent: "center" }}><button className="mu-btn-primary" type="button" onClick={() => goTo("dashboard")}>دخول اللوحة</button></div></div>
       ) : (
         <div className="mu-panel mu-chat-room">
-          <div className="mu-chat-list" role="log" aria-live="polite">
+          <div className="mu-chat-list" role="log" aria-live="polite" ref={listRef}>
             {msgs.length === 0 && <Empty symbol="⌁" title="لا توجد رسائل" text="اكتب للمطور وسيرد عليك هنا." />}
             {msgs.map((m) => (
               <div key={m.id} className={`mu-msg ${m.from === "owner" ? "mine" : "dev"}`}>
                 <div className="mu-bubble"><div className="mu-msg-meta"><b>{m.from === "dev" ? "المطور ⚔️" : "أنت"}</b><time>{fmtTime(m.ts)}</time></div><p>{m.text}</p></div>
               </div>))}
-            <div ref={end} />
           </div>
           <form className="mu-chat-compose" onSubmit={send}>
             <input className="mu-phone-input" maxLength={1000} value={text} onChange={(e) => setText(e.currentTarget.value)} placeholder="اكتب للمطور…" aria-label="رسالة للمطور" />
