@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, get, post, patch, del, listen, fmtDate, fmtTime, type J } from "./api";
+import { attemptsLeftText, commandsSummary } from "./arabicCount.js";
 import type { Owner } from "./useOwner";
 import { OpenButton } from "./actions";
 
@@ -138,7 +139,7 @@ function LoginFlow({ owner, goTo }: { owner: Owner; goTo: Common["goTo"] }) {
     try { await post("/api/auth/verify", { phone, code }); await owner.refresh(); }
     catch (err) {
       if (err instanceof ApiError && err.data?.disconnected) setDisc(true);
-      setError(errMsg(err) + (err instanceof ApiError && err.data?.attemptsLeft != null ? ` (متبقي ${err.data.attemptsLeft} محاولات)` : ""));
+      setError(errMsg(err) + (err instanceof ApiError && err.data?.attemptsLeft != null ? ` (${attemptsLeftText(err.data.attemptsLeft)})` : ""));
     }
     setBusy(false);
   };
@@ -261,7 +262,7 @@ export function CommandsPage() {
 
   return (
     <section className="mu-page">
-      <Head eyebrow="COMMAND LIBRARY" title="دليل الأوامر" text={data ? `${data.total} أمراً في ${data.categories.length} تصنيفات.` : "جارٍ التحميل…"}
+      <Head eyebrow="COMMAND LIBRARY" title="دليل الأوامر" text={data ? commandsSummary(data.total, data.categories.length) : "جارٍ التحميل…"}
         aside={<label className="mu-search"><svg className="mu-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M16 16.5 20.5 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg><input dir="auto" value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="ابحث في الأوامر أو التصنيفات" aria-label="ابحث في الأوامر أو التصنيفات" /></label>} />
       <Err text={err} />
       {open ? (
