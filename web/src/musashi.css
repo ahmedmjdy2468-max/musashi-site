@@ -98,6 +98,9 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-sidebar-foot span { margin-top: 4px; color: var(--faint); font-size: 12px; }
 
 .mu-main { min-width: 0; padding: 0 28px 120px; }
+.mu-content { scroll-margin-top: 84px; }
+.mu-content:focus { outline: none; }
+.mu-content:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .mu-topbar {
   min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   border-bottom: 1px solid var(--line);

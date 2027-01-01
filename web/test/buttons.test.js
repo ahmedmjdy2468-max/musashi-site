@@ -47,4 +47,8 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /\.mu a\.mu-skip:focus \{ top: 12px; \}/);
   assert.match(css, /\.mu-palette\[aria-pressed="true"\]/);
   assert.match(css, /accent-color: var\(--accent\)/);
+  assert.match(shell, /<main className="mu-main">/);
+  assert.match(shell, /className="mu-content" id="mu-main" tabIndex=\{-1\}/);
+  assert.match(css, /\.mu-content \{ scroll-margin-top: 84px; \}/);
+  assert.equal(shell.includes('<main className="mu-main" id="mu-main"'), false);
 });

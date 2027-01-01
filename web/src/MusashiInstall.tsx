@@ -244,7 +244,7 @@ export function MusashiInstall() {
           </div>
         </aside>
 
-        <main className="mu-main" id="mu-main" tabIndex={-1}>
+        <main className="mu-main">
           <header className="mu-topbar">
             <button ref={menuBtnRef} className="mu-menu-button" type="button" aria-label="فتح القائمة" aria-expanded={drawerOpen} aria-controls="mu-sidebar" onClick={() => setDrawerOpen(true)}>☰</button>
             <div className="mu-crumb"><b>{pageTitle}</b><span> / MUSASHI</span></div>
@@ -254,6 +254,7 @@ export function MusashiInstall() {
             </div>
           </header>
 
+          <div className="mu-content" id="mu-main" tabIndex={-1}>
           <Suspense fallback={<PageFallback />}>
           {route === "home" && <HomePage />}
           {route === "games" && <ServiceDetailPage id="games" />}
@@ -351,6 +352,7 @@ export function MusashiInstall() {
           {route === "devConsole" && <DevConsolePage owner={owner} goTo={nav} toast={showToast} />}
           </Suspense>
           <SiteFooter />
+          </div>
         </main>
       </div>
 
