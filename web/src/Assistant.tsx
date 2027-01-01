@@ -13,6 +13,10 @@ export function Assistant() {
   const [input, setInput] = useState("");
   const [msgs, setMsgs] = useState<Msg[]>([WELCOME]);
   const listRef = useRef<HTMLDivElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
     if (open) window.setTimeout(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }), 40);
@@ -21,6 +25,35 @@ export function Assistant() {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      closeRef.current?.focus();
+      return;
+    }
+    if (wasOpen.current) fabRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const items = [...panelRef.current.querySelectorAll<HTMLElement>("button, input")].filter((el) => !el.hasAttribute("disabled"));
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -45,15 +78,15 @@ export function Assistant() {
   return (
     <>
       {!open && (
-        <button className="mu-ai-fab" type="button" aria-label="افتح المساعد الذكي" onClick={() => setOpen(true)}>
+        <button ref={fabRef} className="mu-ai-fab" type="button" aria-label="افتح المساعد الذكي" aria-expanded={false} aria-controls="mu-ai-panel" onClick={() => setOpen(true)}>
           🤖<span className="mu-ai-fab-label">مساعد</span>
         </button>
       )}
       {open && (
-        <section className="mu-ai-panel" aria-label="المساعد الذكي للتنصيب">
+        <section ref={panelRef} className="mu-ai-panel" id="mu-ai-panel" role="dialog" aria-modal="true" aria-label="المساعد الذكي للتنصيب">
           <header className="mu-ai-head">
             <div className="mu-ai-title"><span className="mu-ai-dot" /> مساعد موشي الذكي</div>
-            <button className="mu-ai-close" type="button" aria-label="إغلاق المساعد" onClick={() => setOpen(false)}>✕</button>
+            <button ref={closeRef} className="mu-ai-close" type="button" aria-label="إغلاق المساعد" onClick={() => setOpen(false)}>✕</button>
           </header>
           <div className="mu-ai-list" ref={listRef}>
             {msgs.map((m, i) => (

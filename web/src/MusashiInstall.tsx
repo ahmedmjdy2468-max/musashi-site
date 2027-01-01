@@ -74,6 +74,10 @@ export function MusashiInstall() {
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const uploadUrlRef = useRef<string | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const drawerWasOpen = useRef(false);
+  const [phoneNav, setPhoneNav] = useState(false);
 
   useEffect(() => {
     const sync = () => setRoute(routeFromLocation());
@@ -91,11 +95,49 @@ export function MusashiInstall() {
   }, [route]);
 
   useEffect(() => {
+    const mq = window.matchMedia("(max-width: 860px)");
+    const sync = () => setPhoneNav(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
     if (!drawerOpen) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setDrawerOpen(false); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
+
+  useEffect(() => {
+    if (!phoneNav) return;
+    if (drawerOpen) {
+      drawerWasOpen.current = true;
+      sidebarRef.current?.querySelector<HTMLButtonElement>(".mu-nav-item")?.focus();
+      return;
+    }
+    if (drawerWasOpen.current) menuBtnRef.current?.focus();
+  }, [drawerOpen, phoneNav]);
+
+  useEffect(() => {
+    if (!drawerOpen || !phoneNav) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !sidebarRef.current) return;
+      const items = [...sidebarRef.current.querySelectorAll<HTMLElement>("button")];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen, phoneNav]);
 
   useEffect(() => {
     try {
@@ -163,8 +205,8 @@ export function MusashiInstall() {
     <div className={`mu${drawerOpen ? " drawer-open" : ""}`} data-palette={palette} data-mode={mode === "night" ? "dark" : "light"} style={sceneStyle}>
       <a className="mu-skip" href="#mu-main">تخطي إلى المحتوى</a>
       <div className="mu-shell">
-        <button className={`mu-drawer-backdrop ${drawerOpen ? "open" : ""}`} type="button" aria-label="إغلاق القائمة" onClick={() => setDrawerOpen(false)} />
-        <aside className={`mu-sidebar ${drawerOpen ? "open" : ""}`} aria-label="التنقل الرئيسي">
+        <button className={`mu-drawer-backdrop ${drawerOpen ? "open" : ""}`} type="button" aria-label="إغلاق القائمة" tabIndex={drawerOpen ? 0 : -1} aria-hidden={!drawerOpen} onClick={() => setDrawerOpen(false)} />
+        <aside ref={sidebarRef} id="mu-sidebar" className={`mu-sidebar ${drawerOpen ? "open" : ""}`} aria-label="التنقل الرئيسي" inert={phoneNav && !drawerOpen ? true : undefined}>
           <div className="mu-brand">
             <div className="mu-brand-mark">⚔</div>
             <div>
@@ -194,13 +236,13 @@ export function MusashiInstall() {
           </div>
         </aside>
 
-        <main className="mu-main" id="mu-main">
+        <main className="mu-main" id="mu-main" tabIndex={-1}>
           <header className="mu-topbar">
-            <button className="mu-menu-button" type="button" aria-label="فتح القائمة" onClick={() => setDrawerOpen(true)}>☰</button>
+            <button ref={menuBtnRef} className="mu-menu-button" type="button" aria-label="فتح القائمة" aria-expanded={drawerOpen} aria-controls="mu-sidebar" onClick={() => setDrawerOpen(true)}>☰</button>
             <div className="mu-crumb"><b>{pageTitle}</b><span> / MUSASHI</span></div>
             <div className="mu-top-actions">
               <div className="mu-live-pill">{owner.me ? (owner.me.state === "stopped" ? "البوت متوقف" : "البوت متصل") : "غير مسجّل"}</div>
-              <button className="mu-theme-btn" type="button" aria-label="تبديل الوضع النهاري/الليلي" onClick={() => setMode((m) => (m === "night" ? "day" : "night"))}>{mode === "night" ? "☀️" : "🌙"}</button>
+              <button className="mu-theme-btn" type="button" aria-label="تبديل الوضع النهاري/الليلي" aria-pressed={mode === "day"} onClick={() => setMode((m) => (m === "night" ? "day" : "night"))}>{mode === "night" ? "☀️" : "🌙"}</button>
             </div>
           </header>
 
