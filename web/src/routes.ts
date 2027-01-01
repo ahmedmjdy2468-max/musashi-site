@@ -1,4 +1,4 @@
-import { detectBasePath, stripBasePath, withBasePath } from "./basepath.js";
+import { logicalAppPath, readConfiguredBase, withBasePath } from "./basepath.js";
 
 export type RouteId =
   | "home"
@@ -16,7 +16,8 @@ export type RouteId =
   | "customize"
   | "devConsole"
   | "license"
-  | "mangaDownload";
+  | "mangaDownload"
+  | "missing";
 
 export const ROUTES: { id: RouteId; path: string; label: string; group: "eco" | "bot" | "more" }[] = [
   { id: "home", path: "/", label: "الرئيسية", group: "eco" },
@@ -41,6 +42,7 @@ const BY_ID = new Map(ROUTES.map((r) => [r.id, r.path]));
 
 export function pathFor(id: string): string {
   if (id === "mangaDownload") return "/manga";
+  if (id === "missing") return "/";
   return BY_ID.get(id as RouteId) || "/";
 }
 
@@ -52,11 +54,14 @@ export function hrefFor(path: string): string {
 export function routeFromLocation(loc: Location = window.location): RouteId {
   const hash = loc.hash.replace(/^#/, "");
   const raw = hash.startsWith("/") ? hash : loc.pathname;
-  const clean = stripBasePath(raw, hash.startsWith("/") ? "" : detectBasePath(loc.pathname));
+  const configured = hash.startsWith("/") ? "" : readConfiguredBase();
+  const clean = logicalAppPath(raw, configured);
   if (clean === "/install") return "bot";
   if (clean === "/clanwars") return "games";
   if (clean === "/manga/download") return "mangaDownload";
-  return BY_PATH.get(clean) || "home";
+  if (BY_PATH.get(clean)) return BY_PATH.get(clean)!;
+  if (clean === "/") return "home";
+  return "missing";
 }
 
 export function go(path: string) {

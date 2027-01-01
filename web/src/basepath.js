@@ -62,12 +62,20 @@ export function detectAssetBase(pathname = "/") {
   return base;
 }
 
+/** بادئة أصول لاستضافة بلا BASE_PATH: المقطع المجهول وحده ليس جذر استضافة. */
+export function detectMountedAssetBase(pathname = "/") {
+  const clean = cleanPath(pathname);
+  const base = detectAssetBase(clean);
+  if (!base || clean === base) return "";
+  return base;
+}
+
 export function assetUrl(path, pathname = typeof location !== "undefined" ? location.pathname : "/") {
   const raw = String(path || "");
   if (!raw || raw.startsWith("data:") || raw.startsWith("blob:") || /^https?:/i.test(raw)) return raw;
   const clean = raw.replace(/^\.\//, "/");
   const rooted = clean.startsWith("/") ? clean : `/${clean}`;
-  return `${detectAssetBase(pathname)}${rooted}`;
+  return `${activeBasePath(pathname)}${rooted}`;
 }
 
 export function stripBasePath(pathname, base = detectBasePath(pathname)) {
@@ -81,7 +89,7 @@ export function stripBasePath(pathname, base = detectBasePath(pathname)) {
 export function withBasePath(path, base) {
   const logical = String(path || "/").startsWith("/") ? String(path || "/") : `/${path}`;
   const prefix = base === undefined
-    ? detectAssetBase(typeof location !== "undefined" ? location.pathname : "/")
+    ? activeBasePath(typeof location !== "undefined" ? location.pathname : "/")
     : base;
   if (!prefix) return logical === "" ? "/" : logical;
   if (logical === "/") return `${prefix}/`;
@@ -92,6 +100,47 @@ export function apiUrl(path, base) {
   const raw = String(path || "");
   if (!raw.startsWith("/")) return raw;
   return withBasePath(raw, base);
+}
+
+/** @returns {string | null} */
+export function readConfiguredBase() {
+  if (typeof document === "undefined") return null;
+  const meta = document.querySelector('meta[name="musashi-base"]');
+  if (!meta) return null;
+  const value = meta.getAttribute("content");
+  if (value == null || value === "" || value === "auto") return null;
+  if (value === "/") return "";
+  return cleanBasePath(value);
+}
+
+/**
+ * المسار المنطقي داخل التطبيق بعد إزالة بادئة الاستضافة ومسارات اللوحة المتداخلة.
+ * @param {string} [pathname]
+ * @param {string | null} [configured]
+ */
+export function logicalAppPath(pathname = "/", configured = null) {
+  const clean = cleanPath(pathname);
+  let base = "";
+  if (configured === null) {
+    base = detectBasePath(clean);
+  } else if (configured) {
+    base = configured;
+  } else {
+    const detected = detectBasePath(clean);
+    base = isAppRoutePath(detected) ? detected : "";
+  }
+  let logical = stripBasePath(clean, base);
+  if (!isAppRoutePath(logical)) {
+    const nested = detectBasePath(logical);
+    if (nested && isAppRoutePath(nested)) logical = stripBasePath(logical, nested);
+  }
+  return logical;
+}
+
+export function activeBasePath(pathname = typeof location !== "undefined" ? location.pathname : "/") {
+  const configured = readConfiguredBase();
+  if (configured !== null) return configured;
+  return detectAssetBase(pathname);
 }
 
 export function cleanBasePath(value) {

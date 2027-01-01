@@ -12,7 +12,7 @@ import { BAD_WORDS } from "./badwords.js";
 import { askAssistant, answerOffline } from "./assistant.js";
 import { ecosystemStatus } from "./ecosystem.js";
 import { cleanChannelUrl } from "./links.js";
-import { detectAssetBase } from "../src/basepath.js";
+import { detectMountedAssetBase } from "../src/basepath.js";
 
 const DAY = 86_400_000;
 const OWNER_TTL = 30 * DAY;
@@ -124,10 +124,18 @@ export function createApp({ cfg, store, adapter }) {
 
   app.use((req, _res, next) => {
     const original = req.path || "/";
-    const base = cfg.basePath || detectAssetBase(original);
+    const base = cfg.basePath || detectMountedAssetBase(original);
     req.musashiBase = base;
     if (base && (req.url === base || req.url.startsWith(`${base}/`) || req.url.startsWith(`${base}?`))) {
-      req.url = req.url.slice(base.length) || "/";
+      const stripped = req.url.slice(base.length) || "/";
+      req.url = stripped.startsWith("/") || stripped.startsWith("?") ? stripped : `/${stripped}`;
+      const originalUrl = req.originalUrl || req.url;
+      if (originalUrl === base || originalUrl.startsWith(`${base}/`) || originalUrl.startsWith(`${base}?`)) {
+        const strippedOriginal = originalUrl.slice(base.length) || "/";
+        req.originalUrl = strippedOriginal.startsWith("/") || strippedOriginal.startsWith("?") ? strippedOriginal : `/${strippedOriginal}`;
+      }
+      delete req._parsedUrl;
+      delete req._parsedOriginalUrl;
     }
     next();
   });
@@ -617,12 +625,15 @@ export function createApp({ cfg, store, adapter }) {
     const sendIndex = (req, res) => {
       res.setHeader("Cache-Control", "no-cache");
       const base = req.musashiBase || "";
-      if (!base) return res.sendFile(indexPath);
       let html = fs.readFileSync(indexPath, "utf8");
-      html = html
-        .replaceAll('"/assets/', `"${base}/assets/`)
-        .replaceAll('"/load-fonts.js"', `"${base}/load-fonts.js"`)
-        .replaceAll('"/images/', `"${base}/images/`);
+      const pinned = cfg.basePath || "/";
+      html = html.replace(/name="musashi-base" content="[^"]*"/, `name="musashi-base" content="${pinned}"`);
+      if (base) {
+        html = html
+          .replaceAll('"/assets/', `"${base}/assets/`)
+          .replaceAll('"/load-fonts.js"', `"${base}/load-fonts.js"`)
+          .replaceAll('"/images/', `"${base}/images/`);
+      }
       res.type("html").send(html);
     };
     app.use("/assets", express.static(path.join(dist, "assets"), { immutable: true, maxAge: "1y" }));

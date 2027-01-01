@@ -155,6 +155,24 @@ export function LicensePage() {
   );
 }
 
+export function MissingPage() {
+  return (
+    <section className="mu-page">
+      <div className="mu-hero mu-hero-service">
+        <div className="mu-hero-copy">
+          <div className="mu-eyebrow">MUSASHI</div>
+          <h1>الصفحة غير موجودة</h1>
+          <p>هذا المسار ليس ضمن صفحات المنظومة. لن نعرض محتوى بديلاً أو بيانات غير موجودة.</p>
+          <div className="mu-hero-actions">
+            <a className="mu-btn-primary" href={hrefFor("/")} onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
+            <a className="mu-btn-secondary" href={hrefFor("/bot")} onClick={(e) => { e.preventDefault(); go("/bot"); }}>بوت واتساب</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function SiteFooter() {
   return (
     <footer className="mu-footer">

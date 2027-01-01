@@ -6,6 +6,8 @@ import {
   cleanBasePath,
   detectAssetBase,
   detectBasePath,
+  detectMountedAssetBase,
+  logicalAppPath,
   stripBasePath,
   withBasePath,
 } from "../src/basepath.js";
@@ -42,11 +44,22 @@ test("كشف بادئة المسار لا يخلط /dashboard بجذر الاس�
   assert.equal(detectAssetBase("/dashboard/bot"), "");
   assert.equal(detectAssetBase("/manga/download"), "");
   assert.equal(detectAssetBase("/panel/dashboard"), "/panel");
+  assert.equal(detectMountedAssetBase("/no-such-page"), "");
+  assert.equal(detectMountedAssetBase("/panel"), "");
+  assert.equal(detectMountedAssetBase("/panel/bot"), "/panel");
+  assert.equal(detectMountedAssetBase("/dashboard/bot"), "");
   assert.equal(detectBasePath("/assets/index.js"), "");
   assert.equal(detectBasePath("/api/health"), "");
   assert.equal(detectBasePath("/images/musashi/sunset-samurai.jpg"), "");
   assert.equal(assetUrl("/images/musashi/sunset-samurai.jpg", "/panel/bot"), "/panel/images/musashi/sunset-samurai.jpg");
   assert.equal(assetUrl("/images/musashi/sunset-samurai.jpg", "/manga/download"), "/images/musashi/sunset-samurai.jpg");
+  assert.equal(logicalAppPath("/no-such-page", ""), "/no-such-page");
+  assert.equal(logicalAppPath("/dashboard/bot", ""), "/bot");
+  assert.equal(logicalAppPath("/dashboard/commands", ""), "/commands");
+  assert.equal(logicalAppPath("/panel/dashboard/bot", "/panel"), "/bot");
+  assert.equal(logicalAppPath("/panel/missing", "/panel"), "/missing");
+  assert.equal(logicalAppPath("/panel", null), "/");
+  assert.equal(logicalAppPath("/manga/download", ""), "/manga/download");
 });
 
 test("الخادم يقبل المسارات تحت BASE_PATH", async () => {
@@ -102,6 +115,13 @@ test("صفحة اللوحة المتداخلة لا تطلب الأصول من /
     assert.equal(nested.status, 200);
     assert.match(html, /\/assets\//);
     assert.equal(html.includes("/dashboard/assets/"), false);
+    assert.match(html, /name="musashi-base" content="\/"/);
+    const unknown = await fetch(`${base}/no-such-page`, { redirect: "manual" });
+    const unknownHtml = await unknown.text();
+    assert.equal(unknown.status, 200);
+    assert.match(unknownHtml, /name="musashi-base" content="\/"/);
+    assert.match(unknownHtml, /"\/assets\//);
+    assert.equal(unknownHtml.includes("/no-such-page/assets/"), false);
     const panelCfg = loadConfig({
       NODE_ENV: "test",
       SUB_PAIR_CODE: "MUSASH12",
@@ -115,10 +135,13 @@ test("صفحة اللوحة المتداخلة لا تطلب الأصول من /
       const started = panelApp.app.listen(0, "127.0.0.1", () => resolve(started));
     });
     try {
+      const panelRoot = await fetch(`http://127.0.0.1:${panelServer.address().port}/panel`, { redirect: "manual" });
+      assert.equal(panelRoot.status, 200);
       const page = await fetch(`http://127.0.0.1:${panelServer.address().port}/panel/dashboard`);
       const panelHtml = await page.text();
       assert.equal(page.status, 200);
       assert.match(panelHtml, /\/panel\/assets\//);
+      assert.match(panelHtml, /name="musashi-base" content="\/panel"/);
       const js = panelHtml.match(/\/panel\/assets\/[^"]+\.js/);
       assert.ok(js);
       const asset = await fetch(`http://127.0.0.1:${panelServer.address().port}${js[0]}`);

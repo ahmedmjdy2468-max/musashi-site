@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
 import "./musashi.css";
 import { useOwner } from "./useOwner";
-import { HomePage, HostPage, LicensePage, SiteFooter } from "./Ecosystem";
+import { HomePage, HostPage, LicensePage, MissingPage, SiteFooter } from "./Ecosystem";
 import { ServiceDetailPage } from "./ServicePages";
 import { assetUrl } from "./basepath.js";
 import { go, hrefFor, pathFor, routeFromLocation, ROUTES, type RouteId } from "./routes";
@@ -90,7 +90,7 @@ export function MusashiInstall() {
   }, []);
 
   useEffect(() => {
-    const label = route === "mangaDownload" ? "تحميل تطبيق المانجا" : ROUTES.find((item) => item.id === route)?.label;
+    const label = route === "mangaDownload" ? "تحميل تطبيق المانجا" : route === "missing" ? "الصفحة غير موجودة" : ROUTES.find((item) => item.id === route)?.label;
     document.title = label && route !== "home" ? `${label} · MUSASHI` : "MUSASHI";
   }, [route]);
 
@@ -181,7 +181,7 @@ export function MusashiInstall() {
   };
 
   const nav = (id: string) => go(pathFor(id === "install" ? "bot" : id));
-  const pageTitle = route === "mangaDownload" ? "تحميل تطبيق المانجا" : (ROUTES.find((item) => item.id === route)?.label ?? "الرئيسية");
+  const pageTitle = route === "mangaDownload" ? "تحميل تطبيق المانجا" : route === "missing" ? "الصفحة غير موجودة" : (ROUTES.find((item) => item.id === route)?.label ?? "الرئيسية");
 
   const uploadBackground = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
@@ -254,6 +254,7 @@ export function MusashiInstall() {
           {route === "mangaDownload" && <ServiceDetailPage id="manga" download />}
           {route === "host" && <HostPage />}
           {route === "license" && <LicensePage />}
+          {route === "missing" && <MissingPage />}
 
           {route === "bot" && (
             <section className="mu-page">
