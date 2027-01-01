@@ -414,6 +414,7 @@ img, svg, video { max-width: 100%; height: auto; }
   .mu-palette-grid { padding-bottom: 72px; }
   .mu-scene-grid { padding-bottom: 72px; padding-inline-end: 56px; }
   .mu-empty { min-height: 0; padding: 12px 8px; padding-inline-end: 76px; padding-bottom: 20px; }
+  .mu-panel-inner .mu-empty { padding-inline: 8px; }
   .mu-footer { padding-inline-end: 76px; }
   .mu-page { padding-top: 14px; }
   .mu-page-head { margin-bottom: 12px; }
