@@ -150,6 +150,8 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-hero-copy { padding: 28px 26px; }
 .mu-hero-title { margin: 10px 0; font-size: clamp(24px, 4vw, 36px); line-height: 1.4; }
 .mu-hero-title em { color: var(--gold); font-style: normal; }
+.mu-hero-scene .mu-hero-title em,
+.mu-hero-scene .mu-slogan { color: #d9bd78; }
 .mu-slogan { margin-top: 12px; color: var(--gold); font-size: 15px; font-weight: 600; }
 .mu-hero-actions { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
 
