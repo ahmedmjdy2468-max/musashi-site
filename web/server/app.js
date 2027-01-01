@@ -12,6 +12,7 @@ import { BAD_WORDS } from "./badwords.js";
 import { askAssistant, answerOffline } from "./assistant.js";
 import { ecosystemStatus } from "./ecosystem.js";
 import { cleanChannelUrl } from "./links.js";
+import { detectAssetBase } from "../src/basepath.js";
 
 const DAY = 86_400_000;
 const OWNER_TTL = 30 * DAY;
@@ -120,6 +121,16 @@ export function createApp({ cfg, store, adapter }) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", cfg.trustProxy);
+
+  app.use((req, _res, next) => {
+    const original = req.path || "/";
+    const base = cfg.basePath || detectAssetBase(original);
+    req.musashiBase = base;
+    if (base && (req.url === base || req.url.startsWith(`${base}/`) || req.url.startsWith(`${base}?`))) {
+      req.url = req.url.slice(base.length) || "/";
+    }
+    next();
+  });
 
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -602,12 +613,23 @@ export function createApp({ cfg, store, adapter }) {
   // ───────── الملفات الثابتة (الواجهة) ─────────
   const dist = path.resolve(cfg.distDir);
   if (fs.existsSync(dist)) {
+    const indexPath = path.join(dist, "index.html");
+    const sendIndex = (req, res) => {
+      res.setHeader("Cache-Control", "no-cache");
+      const base = req.musashiBase || "";
+      if (!base) return res.sendFile(indexPath);
+      let html = fs.readFileSync(indexPath, "utf8");
+      html = html
+        .replaceAll('"/assets/', `"${base}/assets/`)
+        .replaceAll('"/load-fonts.js"', `"${base}/load-fonts.js"`)
+        .replaceAll('"/images/', `"${base}/images/`);
+      res.type("html").send(html);
+    };
     app.use("/assets", express.static(path.join(dist, "assets"), { immutable: true, maxAge: "1y" }));
     app.use(express.static(dist, { maxAge: "1h", index: false }));
     app.use((req, res) => {
       if (req.method !== "GET") return res.status(404).end();
-      res.setHeader("Cache-Control", "no-cache");
-      res.sendFile(path.join(dist, "index.html"));
+      sendIndex(req, res);
     });
   }
 

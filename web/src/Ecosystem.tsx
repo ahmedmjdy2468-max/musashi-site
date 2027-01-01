@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { get, type J } from "./api";
-import { go } from "./routes";
+import { go, hrefFor } from "./routes";
 
 type Service = {
   id: string;
@@ -36,10 +36,10 @@ function Status({ service }: { service: Service }) {
 
 function ServiceActions({ service }: { service: Service }) {
   if (service.id === "bot") {
-    return <a className="mu-btn-primary" href="/bot" onClick={(e) => { e.preventDefault(); go("/bot"); }}>افتح بوت واتساب</a>;
+    return <a className="mu-btn-primary" href={hrefFor("/bot")} onClick={(e) => { e.preventDefault(); go("/bot"); }}>افتح بوت واتساب</a>;
   }
   if (service.id === "host") {
-    return <a className="mu-btn-primary" href="/host" onClick={(e) => { e.preventDefault(); go("/host"); }}>تفاصيل الاستضافة</a>;
+    return <a className="mu-btn-primary" href={hrefFor("/host")} onClick={(e) => { e.preventDefault(); go("/host"); }}>تفاصيل الاستضافة</a>;
   }
   if (service.status === "available" && service.openHref) {
     return <a className="mu-btn-primary" href={service.openHref}>افتح {service.title}</a>;
@@ -57,8 +57,8 @@ export function HomePage() {
           <h1>منظومة واحدة، بخمس خدمات واضحة.</h1>
           <p>بوت واتساب، الألعاب، الأنمي، المانجا، ومنصة الاستضافة. كل خدمة لها صفحة قصيرة، والحالة المعروضة حقيقية.</p>
           <div className="mu-hero-actions">
-            <a className="mu-btn-primary" href="/bot" onClick={(e) => { e.preventDefault(); go("/bot"); }}>ابدأ ببوت واتساب</a>
-            <a className="mu-btn-secondary" href="/license" onClick={(e) => { e.preventDefault(); go("/license"); }}>الترخيص والنسبة</a>
+            <a className="mu-btn-primary" href={hrefFor("/bot")} onClick={(e) => { e.preventDefault(); go("/bot"); }}>ابدأ ببوت واتساب</a>
+            <a className="mu-btn-secondary" href={hrefFor("/license")} onClick={(e) => { e.preventDefault(); go("/license"); }}>الترخيص والنسبة</a>
           </div>
         </div>
       </div>
@@ -75,7 +75,7 @@ export function HomePage() {
             </div>
             <p>{service.summary}</p>
             <div className="mu-hero-actions">
-              <a className="mu-btn-secondary" href={service.id === "games" ? "/games" : service.id === "anime" ? "/anime" : service.id === "manga" ? "/manga" : service.href}
+              <a className="mu-btn-secondary" href={hrefFor(service.id === "games" ? "/games" : service.id === "anime" ? "/anime" : service.id === "manga" ? "/manga" : service.href)}
                 onClick={(e) => {
                   const local = service.id === "bot" ? "/bot" : service.id === "host" ? "/host" : `/${service.id}`;
                   e.preventDefault();
@@ -100,7 +100,7 @@ export function HostPage() {
           <p>لوحة عربية خاصة لتشغيل المواقع والبوتات والواجهات وقواعد البيانات. التسجيل العام مغلق.</p>
           <div className="mu-hero-actions">
             <span className="mu-btn-disabled" aria-disabled="true">لا يوجد دخول عام</span>
-            <a className="mu-btn-secondary" href="/" onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
+            <a className="mu-btn-secondary" href={hrefFor("/")} onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
           </div>
         </div>
       </div>
@@ -159,7 +159,7 @@ export function SiteFooter() {
   return (
     <footer className="mu-footer">
       <span><b>MUSASHI</b> · رخصة MIT · نسبة Al-Jin محفوظة</span>
-      <a href="/license" onClick={(e) => { e.preventDefault(); go("/license"); }}>الترخيص</a>
+      <a href={hrefFor("/license")} onClick={(e) => { e.preventDefault(); go("/license"); }}>الترخيص</a>
     </footer>
   );
 }

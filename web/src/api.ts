@@ -1,3 +1,5 @@
+import { apiUrl } from "./basepath.js";
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type J = any;
 
@@ -10,7 +12,7 @@ export class ApiError extends Error {
 export async function api<T = J>(method: string, url: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(url, {
+    res = await fetch(apiUrl(url), {
       method,
       credentials: "same-origin",
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
@@ -31,7 +33,7 @@ export const del = <T = J>(u: string) => api<T>("DELETE", u);
 
 /** اشتراك SSE مع إغلاق نظيف. */
 export function listen(url: string, handlers: Record<string, (d: J) => void>, onError?: () => void): () => void {
-  const es = new EventSource(url, { withCredentials: true });
+  const es = new EventSource(apiUrl(url), { withCredentials: true });
   for (const [name, fn] of Object.entries(handlers)) {
     es.addEventListener(name, (e) => { try { fn(JSON.parse((e as MessageEvent).data)); } catch { /* تجاهل */ } });
   }

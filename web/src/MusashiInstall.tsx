@@ -3,7 +3,8 @@ import "./musashi.css";
 import { useOwner } from "./useOwner";
 import { HomePage, HostPage, LicensePage, SiteFooter } from "./Ecosystem";
 import { ServiceDetailPage } from "./ServicePages";
-import { go, pathFor, routeFromLocation, ROUTES, type RouteId } from "./routes";
+import { assetUrl } from "./basepath.js";
+import { go, hrefFor, pathFor, routeFromLocation, ROUTES, type RouteId } from "./routes";
 
 const Assistant = lazy(() => import("./Assistant").then((mod) => ({ default: mod.Assistant })));
 const ConnectPanel = lazy(() => import("./pages").then((mod) => ({ default: mod.ConnectPanel })));
@@ -37,11 +38,11 @@ const palettes = [
 ];
 
 const scenes = [
-  { id: "sunset", label: "غروب الساموراي", src: `${import.meta.env.BASE_URL}images/musashi/sunset-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/sunset-samurai.jpg` },
-  { id: "autumn", label: "ورق الخريف", src: `${import.meta.env.BASE_URL}images/musashi/autumn-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/autumn-samurai.jpg` },
-  { id: "sky", label: "سماء مفتوحة", src: `${import.meta.env.BASE_URL}images/musashi/sky-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/sky-samurai.jpg` },
-  { id: "forest", label: "غابة هادئة", src: `${import.meta.env.BASE_URL}images/musashi/forest-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/forest-samurai.jpg` },
-  { id: "crow", label: "غراب المساء", src: `${import.meta.env.BASE_URL}images/musashi/samurai-crow.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/samurai-crow.jpg` },
+  { id: "sunset", label: "غروب الساموراي", src: assetUrl("/images/musashi/sunset-samurai.jpg"), thumb: assetUrl("/images/musashi/thumbs/sunset-samurai.jpg") },
+  { id: "autumn", label: "ورق الخريف", src: assetUrl("/images/musashi/autumn-samurai.jpg"), thumb: assetUrl("/images/musashi/thumbs/autumn-samurai.jpg") },
+  { id: "sky", label: "سماء مفتوحة", src: assetUrl("/images/musashi/sky-samurai.jpg"), thumb: assetUrl("/images/musashi/thumbs/sky-samurai.jpg") },
+  { id: "forest", label: "غابة هادئة", src: assetUrl("/images/musashi/forest-samurai.jpg"), thumb: assetUrl("/images/musashi/thumbs/forest-samurai.jpg") },
+  { id: "crow", label: "غراب المساء", src: assetUrl("/images/musashi/samurai-crow.jpg"), thumb: assetUrl("/images/musashi/thumbs/samurai-crow.jpg") },
 ];
 
 const BOTTOM = [
@@ -304,7 +305,7 @@ export function MusashiInstall() {
 
       <nav className="mu-bottom-nav" aria-label="تنقل الهاتف">
         {BOTTOM.map((item) => (
-          <a key={item.path} href={item.path} aria-current={pathFor(route) === item.path ? "page" : undefined}
+          <a key={item.path} href={hrefFor(item.path)} aria-current={pathFor(route) === item.path || (route === "mangaDownload" && item.path === "/manga") ? "page" : undefined}
             onClick={(e) => { e.preventDefault(); go(item.path); }}>
             {item.label}
           </a>

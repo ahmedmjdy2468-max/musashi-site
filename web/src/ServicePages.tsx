@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { go } from "./routes";
+import { go, hrefFor } from "./routes";
 import { useEcosystem } from "./Ecosystem";
 
 function withPaths(text: string): ReactNode[] {
@@ -106,9 +106,9 @@ export function ServiceDetailPage({ id, download = false }: { id: ServiceId; dow
               <span className="mu-btn-disabled" aria-disabled="true">{download ? "التحميل غير متاح حالياً" : "غير متاح حالياً"}</span>
             )}
             {id === "manga" && !download && (
-              <a className="mu-btn-secondary" href="/manga/download" onClick={(e) => { e.preventDefault(); go("/manga/download"); }}>تحميل التطبيق</a>
+              <a className="mu-btn-secondary" href={hrefFor("/manga/download")} onClick={(e) => { e.preventDefault(); go("/manga/download"); }}>تحميل التطبيق</a>
             )}
-            <a className="mu-btn-secondary" href="/" onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
+            <a className="mu-btn-secondary" href={hrefFor("/")} onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
           </div>
         </div>
       </div>

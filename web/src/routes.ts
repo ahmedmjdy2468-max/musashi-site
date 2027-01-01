@@ -1,3 +1,5 @@
+import { detectBasePath, stripBasePath, withBasePath } from "./basepath.js";
+
 export type RouteId =
   | "home"
   | "bot"
@@ -42,10 +44,15 @@ export function pathFor(id: string): string {
   return BY_ID.get(id as RouteId) || "/";
 }
 
+export function hrefFor(path: string): string {
+  const logical = path.startsWith("/") ? path : pathFor(path);
+  return withBasePath(logical);
+}
+
 export function routeFromLocation(loc: Location = window.location): RouteId {
   const hash = loc.hash.replace(/^#/, "");
   const raw = hash.startsWith("/") ? hash : loc.pathname;
-  const clean = (raw.replace(/\/+$/, "") || "/") as string;
+  const clean = stripBasePath(raw, hash.startsWith("/") ? "" : detectBasePath(loc.pathname));
   if (clean === "/install") return "bot";
   if (clean === "/clanwars") return "games";
   if (clean === "/manga/download") return "mangaDownload";
@@ -53,12 +60,15 @@ export function routeFromLocation(loc: Location = window.location): RouteId {
 }
 
 export function go(path: string) {
-  const next = path.startsWith("/") ? path : pathFor(path);
+  const logical = path.startsWith("/") ? path : pathFor(path);
+  const next = withBasePath(logical);
   if (window.location.protocol === "file:") {
-    window.location.hash = next;
+    window.location.hash = logical;
     return;
   }
-  if (window.location.pathname !== next) window.history.pushState({}, "", next);
+  const current = (window.location.pathname.replace(/\/+$/, "") || "/");
+  const target = (next.replace(/\/+$/, "") || "/");
+  if (current !== target) window.history.pushState({}, "", next);
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
