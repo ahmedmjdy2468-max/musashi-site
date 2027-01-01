@@ -1,5 +1,6 @@
 :root { color-scheme: dark; }
 html, body, #root { margin: 0; max-width: 100%; overflow-x: clip; }
+html, body { font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
 html { scroll-padding-bottom: 24px; }
 img, svg, video { max-width: 100%; height: auto; }
 
@@ -59,7 +60,8 @@ img, svg, video { max-width: 100%; height: auto; }
   overflow-wrap: anywhere;
   word-break: break-word;
 }
-.mu code { unicode-bidi: isolate; overflow-wrap: normal; word-break: normal; font-family: inherit; }
+.mu code, .mu bdi { unicode-bidi: isolate; overflow-wrap: normal; word-break: normal; font-family: inherit; }
+.mu bdi[dir="ltr"], .mu code[dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
 
 .mu-shell { min-height: 100dvh; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
 .mu-sidebar {
@@ -322,8 +324,8 @@ img, svg, video { max-width: 100%; height: auto; }
   .mu-sidebar.open { transform: translateX(0); }
   .mu-drawer-backdrop { display: block; position: fixed; inset: 0; z-index: 41; border: 0; background: rgba(8,12,10,.54); opacity: 0; pointer-events: none; }
   .mu-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-  html { scroll-padding-bottom: 168px; }
-  .mu-main { padding: 0 16px 168px; }
+  html { scroll-padding-bottom: 180px; }
+  .mu-main { padding: 0 16px 180px; }
   .mu.drawer-open .mu-bottom-nav, .mu.drawer-open .mu-ai-fab { visibility: hidden; pointer-events: none; }
   .mu-menu-button { display: grid; }
   .mu-live-pill { display: none; }
@@ -340,20 +342,20 @@ img, svg, video { max-width: 100%; height: auto; }
     text-decoration: none; color: var(--muted); font-size: 11px; font-weight: 700; border-radius: 12px; padding: 4px;
   }
   .mu-bottom-nav a[aria-current="page"] { color: #fff; background: #1f9d55; }
-  .mu-ai-fab, .mu-ai-panel { bottom: 84px; }
-  .mu-ai-fab { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%; }
+  .mu-ai-fab, .mu-ai-panel { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .mu-ai-fab { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%; left: 12px; }
   .mu-ai-fab-label { display: none; }
   .mu-footer { flex-direction: column; align-items: flex-start; padding-bottom: 88px; padding-inline-end: 58px; }
   .mu-service-meta { flex-direction: column; align-items: flex-start; }
   .mu-hero-actions, .mu-eco-card .mu-hero-actions, .mu-code-slot, .mu-step-list { padding-inline-end: 60px; }
   .mu-service-meta, .mu-stat, .mu-search { padding-inline-end: 0; }
-  .mu-feature-card, .mu-empty, .mu-eco-card { padding-inline-end: 68px; }
+  .mu-feature-card, .mu-empty, .mu-eco-card { padding-inline-end: 76px; padding-bottom: 20px; }
   .mu-search { width: 100%; }
   .mu-cmd-list li { flex-direction: column; gap: 4px; }
-  .mu-panel-inner, .mu-setting-section { padding-inline-end: 68px; }
+  .mu-panel-inner, .mu-setting-section { padding-inline-end: 76px; }
   .mu-palette-grid { padding-bottom: 72px; }
   .mu-scene-grid { padding-bottom: 72px; padding-inline-end: 56px; }
-  .mu-empty { min-height: 0; padding: 12px 8px; }
+  .mu-empty { min-height: 0; padding: 12px 8px; padding-inline-end: 76px; padding-bottom: 20px; }
   .mu-footer { padding-inline-end: 76px; }
   .mu-page { padding-top: 14px; }
   .mu-page-head { margin-bottom: 12px; }
@@ -366,7 +368,7 @@ img, svg, video { max-width: 100%; height: auto; }
 
 @media (max-width: 430px) {
   .mu-main { padding-inline: 12px; }
-  .mu-hero-copy, .mu-panel-inner { padding: 16px; padding-inline-end: 68px; }
+  .mu-hero-copy, .mu-panel-inner { padding: 16px; padding-inline-end: 76px; }
   .mu-panel-title small { padding-inline-end: 4px; }
   .mu-phone-wrap, .mu-chat-compose, .mu-password-row { grid-template-columns: 1fr; flex-direction: column; }
   .mu-btn-primary, .mu-btn-secondary, .mu-btn-disabled, .mu-phone-wrap .mu-btn-primary { width: 100%; }

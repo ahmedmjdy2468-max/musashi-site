@@ -4,7 +4,7 @@ import { useEcosystem } from "./Ecosystem";
 
 function withPaths(text: string): ReactNode[] {
   return text.split(/(\/[a-z0-9/_-]+)/g).map((part, index) => (
-    part.startsWith("/") ? <code dir="ltr" key={`${part}-${index}`}>{part}</code> : part
+    part.startsWith("/") ? <bdi dir="ltr" key={`${part}-${index}`}><code dir="ltr">{part}</code></bdi> : part
   ));
 }
 
@@ -133,7 +133,7 @@ export function ServiceDetailPage({ id, download = false }: { id: ServiceId; dow
           <small>تُكتب داخل المحادثة</small>
         </div>
         <div className="mu-cmd-chips">
-          {page.commands.map((command) => <code dir="rtl" key={command}>{command}</code>)}
+          {page.commands.map((command) => <bdi key={command}><code dir="rtl">{command}</code></bdi>)}
         </div>
         <p className="mu-small-print">{page.note}</p>
       </div>
