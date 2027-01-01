@@ -197,15 +197,23 @@ export function createApp({ cfg, store, adapter }) {
     res.json({ items: db.announcements.slice(-20).reverse() }));
   app.get("/api/channel", (req, res) =>
     res.json({ url: cleanChannelUrl(cfg.channelUrl) || null, announcements: db.announcements.slice(-10).reverse() }));
+  let ecoCache = { at: 0, body: null };
   app.get("/api/ecosystem", async (req, res) => {
-    try { res.json(await ecosystemStatus(cfg)); }
-    catch { res.json({ services: [], channelUrl: null, note: "تعذّر فحص حالة المنظومة الآن." }); }
+    try {
+      if (!ecoCache.body || Date.now() - ecoCache.at > 15_000) {
+        ecoCache = { at: Date.now(), body: await ecosystemStatus(cfg) };
+      }
+      res.setHeader("Cache-Control", "public, max-age=15");
+      res.json(ecoCache.body);
+    } catch {
+      res.json({ services: [], channelUrl: null, note: "تعذّر فحص حالة المنظومة الآن." });
+    }
   });
 
   app.get("/api/commands", (req, res) => {
     const cats = adapter.commands() || [];
     res.json({ total: cats.reduce((n, c) => n + c.commands.length, 0),
-      categories: cats.map((c) => ({ id: c.id, icon: c.icon, title: c.title, count: c.commands.length })) });
+      categories: cats.map((c) => ({ id: c.id, icon: c.icon, title: c.title, count: c.commands.length, names: c.commands.map((cmd) => cmd.name) })) });
   });
   app.get("/api/commands/:id", (req, res) => {
     const c = (adapter.commands() || []).find((x) => x.id === req.params.id);

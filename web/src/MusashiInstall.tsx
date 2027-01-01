@@ -1,10 +1,33 @@
-import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
 import "./musashi.css";
 import { useOwner } from "./useOwner";
-import { ConnectPanel, SiteStats, installSteps, DashboardPage, CommandsPage, GroupChatPage, ComplaintsPage, DevChatPage, ChannelPage, DevConsolePage } from "./pages";
-import { Assistant } from "./Assistant";
-import { HomePage, HostPage, LicensePage, ServicePage, SiteFooter } from "./Ecosystem";
+import { HomePage, HostPage, LicensePage, SiteFooter } from "./Ecosystem";
+import { ServiceDetailPage } from "./ServicePages";
 import { go, pathFor, routeFromLocation, ROUTES, type RouteId } from "./routes";
+
+const Assistant = lazy(() => import("./Assistant").then((mod) => ({ default: mod.Assistant })));
+const ConnectPanel = lazy(() => import("./pages").then((mod) => ({ default: mod.ConnectPanel })));
+const SiteStats = lazy(() => import("./pages").then((mod) => ({ default: mod.SiteStats })));
+const DashboardPage = lazy(() => import("./pages").then((mod) => ({ default: mod.DashboardPage })));
+const CommandsPage = lazy(() => import("./pages").then((mod) => ({ default: mod.CommandsPage })));
+const GroupChatPage = lazy(() => import("./pages").then((mod) => ({ default: mod.GroupChatPage })));
+const ComplaintsPage = lazy(() => import("./pages").then((mod) => ({ default: mod.ComplaintsPage })));
+const DevChatPage = lazy(() => import("./pages").then((mod) => ({ default: mod.DevChatPage })));
+const ChannelPage = lazy(() => import("./pages").then((mod) => ({ default: mod.ChannelPage })));
+const DevConsolePage = lazy(() => import("./pages").then((mod) => ({ default: mod.DevConsolePage })));
+
+function PageFallback() {
+  return <p className="mu-small-print" role="status">جارٍ التحميل…</p>;
+}
+
+const installSteps = (
+  <div className="mu-step-list">
+    <div className="mu-step"><span className="mu-step-index">1</span><span>افتح واتساب على الهاتف الذي أدخلت رقمه.</span></div>
+    <div className="mu-step"><span className="mu-step-index">2</span><span>اذهب إلى <b>الأجهزة المرتبطة</b> من الإعدادات أو قائمة ⋮.</span></div>
+    <div className="mu-step"><span className="mu-step-index">3</span><span>اضغط <b>ربط جهاز</b> ثم <b>الربط برقم الهاتف بدلاً من ذلك</b>.</span></div>
+    <div className="mu-step"><span className="mu-step-index">4</span><span>أدخل <b>رمز الإقران</b> الظاهر في الموقع (8 حروف/أرقام).</span></div>
+  </div>
+);
 
 const palettes = [
   { id: "jade", label: "يشم", color: "#3dbe74", wash: "#1f9d55" },
@@ -14,11 +37,11 @@ const palettes = [
 ];
 
 const scenes = [
-  { id: "sunset", label: "غروب الساموراي", src: `${import.meta.env.BASE_URL}images/musashi/sunset-samurai.jpg` },
-  { id: "autumn", label: "ورق الخريف", src: `${import.meta.env.BASE_URL}images/musashi/autumn-samurai.jpg` },
-  { id: "sky", label: "سماء مفتوحة", src: `${import.meta.env.BASE_URL}images/musashi/sky-samurai.jpg` },
-  { id: "forest", label: "غابة هادئة", src: `${import.meta.env.BASE_URL}images/musashi/forest-samurai.jpg` },
-  { id: "crow", label: "غراب المساء", src: `${import.meta.env.BASE_URL}images/musashi/samurai-crow.jpg` },
+  { id: "sunset", label: "غروب الساموراي", src: `${import.meta.env.BASE_URL}images/musashi/sunset-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/sunset-samurai.jpg` },
+  { id: "autumn", label: "ورق الخريف", src: `${import.meta.env.BASE_URL}images/musashi/autumn-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/autumn-samurai.jpg` },
+  { id: "sky", label: "سماء مفتوحة", src: `${import.meta.env.BASE_URL}images/musashi/sky-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/sky-samurai.jpg` },
+  { id: "forest", label: "غابة هادئة", src: `${import.meta.env.BASE_URL}images/musashi/forest-samurai.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/forest-samurai.jpg` },
+  { id: "crow", label: "غراب المساء", src: `${import.meta.env.BASE_URL}images/musashi/samurai-crow.jpg`, thumb: `${import.meta.env.BASE_URL}images/musashi/thumbs/samurai-crow.jpg` },
 ];
 
 const BOTTOM = [
@@ -62,6 +85,18 @@ export function MusashiInstall() {
   }, []);
 
   useEffect(() => {
+    const label = route === "mangaDownload" ? "تحميل تطبيق المانجا" : ROUTES.find((item) => item.id === route)?.label;
+    document.title = label && route !== "home" ? `${label} · MUSASHI` : "MUSASHI";
+  }, [route]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setDrawerOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
+
+  useEffect(() => {
     try {
       const bg = localStorage.getItem("musashi-custom-bg");
       if (bg && bg.startsWith("data:image/")) setUploadScene(bg);
@@ -103,7 +138,7 @@ export function MusashiInstall() {
   };
 
   const nav = (id: string) => go(pathFor(id === "install" ? "bot" : id));
-  const pageTitle = ROUTES.find((item) => item.id === route)?.label ?? "الرئيسية";
+  const pageTitle = route === "mangaDownload" ? "تحميل تطبيق المانجا" : (ROUTES.find((item) => item.id === route)?.label ?? "الرئيسية");
 
   const uploadBackground = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
@@ -124,7 +159,7 @@ export function MusashiInstall() {
   };
 
   return (
-    <div className="mu" data-palette={palette} data-mode={mode === "night" ? "dark" : "light"} style={sceneStyle}>
+    <div className={`mu${drawerOpen ? " drawer-open" : ""}`} data-palette={palette} data-mode={mode === "night" ? "dark" : "light"} style={sceneStyle}>
       <a className="mu-skip" href="#mu-main">تخطي إلى المحتوى</a>
       <div className="mu-shell">
         <button className={`mu-drawer-backdrop ${drawerOpen ? "open" : ""}`} type="button" aria-label="إغلاق القائمة" onClick={() => setDrawerOpen(false)} />
@@ -139,7 +174,7 @@ export function MusashiInstall() {
           <div className="mu-nav-label">المنظومة</div>
           <nav className="mu-nav">
             {ROUTES.filter((item) => item.group === "eco").map((item) => (
-              <button key={item.id} className="mu-nav-item" type="button" aria-current={route === item.id ? "page" : undefined} onClick={() => { go(item.path); setDrawerOpen(false); }}>
+              <button key={item.id} className="mu-nav-item" type="button" aria-current={route === item.id || (route === "mangaDownload" && item.id === "manga") ? "page" : undefined} onClick={() => { go(item.path); setDrawerOpen(false); }}>
                 <span>{item.label}</span>
               </button>
             ))}
@@ -161,17 +196,19 @@ export function MusashiInstall() {
         <main className="mu-main" id="mu-main">
           <header className="mu-topbar">
             <button className="mu-menu-button" type="button" aria-label="فتح القائمة" onClick={() => setDrawerOpen(true)}>☰</button>
-            <div className="mu-crumb"><span>MUSASHI</span> / <b>{pageTitle}</b></div>
+            <div className="mu-crumb"><b>{pageTitle}</b><span> / MUSASHI</span></div>
             <div className="mu-top-actions">
               <div className="mu-live-pill">{owner.me ? (owner.me.state === "stopped" ? "البوت متوقف" : "البوت متصل") : "غير مسجّل"}</div>
               <button className="mu-theme-btn" type="button" aria-label="تبديل الوضع النهاري/الليلي" onClick={() => setMode((m) => (m === "night" ? "day" : "night"))}>{mode === "night" ? "☀️" : "🌙"}</button>
             </div>
           </header>
 
+          <Suspense fallback={<PageFallback />}>
           {route === "home" && <HomePage />}
-          {route === "games" && <ServicePage id="games" />}
-          {route === "anime" && <ServicePage id="anime" />}
-          {route === "manga" && <ServicePage id="manga" />}
+          {route === "games" && <ServiceDetailPage id="games" />}
+          {route === "anime" && <ServiceDetailPage id="anime" />}
+          {route === "manga" && <ServiceDetailPage id="manga" />}
+          {route === "mangaDownload" && <ServiceDetailPage id="manga" download />}
           {route === "host" && <HostPage />}
           {route === "license" && <LicensePage />}
 
@@ -184,17 +221,6 @@ export function MusashiInstall() {
                   <p>اربط رقمك، أكّد الربط من واتساب، ثم تابع بوتك من لوحة التحكم.</p>
                 </div>
               </div>
-              <div className="mu-hero mu-hero-scene">
-                <div className="mu-hero-copy">
-                  <div className="mu-eyebrow">تنصيب البوت الفرعي</div>
-                  <h2 className="mu-hero-title">جهّز اتصالك.<br /><em>ثم دع البوت يتكلم.</em></h2>
-                  <p>الإقران والحالة تأتي من الخادم مباشرة. لا نعرض أرقاماً أو روابط طويلة.</p>
-                  <div className="mu-hero-actions">
-                    <button className="mu-btn-primary" type="button" onClick={() => document.getElementById("mu-connect-card")?.scrollIntoView({ behavior: "smooth", block: "center" })}>ابدأ تجهيز الربط</button>
-                    <button className="mu-btn-secondary" type="button" onClick={() => go("/dashboard")}>لوحة التحكم</button>
-                  </div>
-                </div>
-              </div>
               <div className="mu-install-grid">
                 <ConnectPanel owner={owner} goTo={nav} toast={showToast} onPhase={() => {}} />
                 <div className="mu-panel mu-panel-inner">
@@ -204,6 +230,17 @@ export function MusashiInstall() {
                   </div>
                   {installSteps}
                   <p className="mu-small-print">قد تختلف أسماء القوائم قليلاً بين إصدارات واتساب.</p>
+                </div>
+              </div>
+              <div className="mu-hero mu-hero-scene mu-hero-compact">
+                <div className="mu-hero-copy">
+                  <div className="mu-eyebrow">تنصيب البوت الفرعي</div>
+                  <h2 className="mu-hero-title">جهّز اتصالك.<br /><em>ثم دع البوت يتكلم.</em></h2>
+                  <p>الإقران والحالة تأتي من الخادم مباشرة. لا نعرض أرقاماً أو روابط طويلة.</p>
+                  <div className="mu-hero-actions">
+                    <button className="mu-btn-primary" type="button" onClick={() => document.getElementById("mu-connect-card")?.scrollIntoView({ behavior: "smooth", block: "center" })}>ابدأ تجهيز الربط</button>
+                    <button className="mu-btn-secondary" type="button" onClick={() => go("/dashboard")}>لوحة التحكم</button>
+                  </div>
                 </div>
               </div>
               <SiteStats />
@@ -238,7 +275,7 @@ export function MusashiInstall() {
                     <div className="mu-scene-grid">
                       {scenes.map((scene) => (
                         <button key={scene.id} className="mu-scene" type="button" aria-pressed={!uploadScene && sceneId === scene.id}
-                          style={{ backgroundImage: `linear-gradient(0deg,rgba(13,9,17,.22),transparent),url("${scene.src}")` }}
+                          style={{ backgroundImage: `linear-gradient(0deg,rgba(13,9,17,.22),transparent),url("${scene.thumb}")` }}
                           onClick={() => { setUploadScene(""); try { localStorage.removeItem("musashi-custom-bg"); } catch { /* تجاهل */ } setSceneId(scene.id); }}>
                           <span>{scene.label}</span>
                         </button>
@@ -260,6 +297,7 @@ export function MusashiInstall() {
           )}
 
           {route === "devConsole" && <DevConsolePage owner={owner} goTo={nav} toast={showToast} />}
+          </Suspense>
           <SiteFooter />
         </main>
       </div>
@@ -274,7 +312,7 @@ export function MusashiInstall() {
       </nav>
 
       {toast && <div className="mu-toast" role="status">{toast}</div>}
-      <Assistant />
+      <Suspense fallback={null}><Assistant /></Suspense>
     </div>
   );
 }

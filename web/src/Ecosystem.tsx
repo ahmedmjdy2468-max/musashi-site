@@ -15,40 +15,10 @@ type Service = {
 const FALLBACK: Service[] = [
   { id: "bot", title: "بوت واتساب", summary: "تنصيب البوت الفرعي برقم واتساب، ثم لوحة التحكم والأوامر.", href: "/bot", status: "available", statusLabel: "متاح على هذا الموقع" },
   { id: "games", title: "الألعاب", summary: "قتالات العشائر والغاتشا والأسلحة وعملة المون على صفحة واحدة.", href: "/games", status: "unavailable", statusLabel: "جارٍ التحقق…" },
-  { id: "anime", title: "MUSASHI ANIME", summary: "أخبار الأنمي، الموسم، جدول البث، والبحث. المحتوى التحريري من الإدارة فقط.", href: "/anime", status: "unavailable", statusLabel: "جارٍ التحقق…" },
+  { id: "anime", title: "أنمي موساشي", summary: "أخبار الأنمي، الموسم، جدول البث، والبحث. المحتوى التحريري من الإدارة فقط.", href: "/anime", status: "unavailable", statusLabel: "جارٍ التحقق…" },
   { id: "manga", title: "المانجا", summary: "قراءة المانجا من الموقع، مع تطبيق أندرويد يفتح الخدمة نفسها.", href: "/manga", status: "unavailable", statusLabel: "جارٍ التحقق…" },
   { id: "host", title: "منصة الاستضافة", summary: "لوحة خاصة لتشغيل المواقع والبوتات. التسجيل العام مغلق.", href: "/host", status: "private", statusLabel: "خاصة — بلا تسجيل عام" },
 ];
-
-const DETAILS: Record<string, { eyebrow: string; points: string[]; empty: string }> = {
-  games: {
-    eyebrow: "MUSASHI GAMES",
-    points: [
-      "الصفحة الموحّدة للألعاب على المسار القصير.",
-      "تشمل قتالات العشائر والغاتشا والأسلحة، والعملة الرسمية هي المون.",
-      "أوامر واتساب المرتبطة: .عشيرة و.ترسانة، وتحتاج رابط HTTPS عام عند التشغيل.",
-    ],
-    empty: "خدمة الألعاب غير متاحة على هذا الخادم الآن. لن نعرض نتائج أو أرصدة غير حقيقية.",
-  },
-  anime: {
-    eyebrow: "MUSASHI ANIME",
-    points: [
-      "موقع أخبار الأنمي على المسار القصير.",
-      "أخبار ومقالات، الموسم الحالي والقادم، جدول البث، والترتيب والبحث.",
-      "لا أخبار وهمية: القائمة تبقى فارغة حتى تنشر الإدارة محتوى حقيقياً.",
-    ],
-    empty: "MUSASHI ANIME غير متاح على هذا الخادم الآن. عند تشغيل الخدمة سيظهر زر الفتح الأخضر.",
-  },
-  manga: {
-    eyebrow: "MUSASHI MANGA",
-    points: [
-      "موقع المانجا على المسار القصير.",
-      "القراءة من المتصفح، وتطبيق أندرويد يفتح الخدمة الحية نفسها.",
-      "أوامر واتساب: .مانجا_ويب و.ويب_مانجا.",
-    ],
-    empty: "موقع المانجا غير متاح على هذا الخادم الآن. لن نعرض مكتبة أو أعداد فصول غير موجودة.",
-  },
-};
 
 export function useEcosystem() {
   const [data, setData] = useState<J | null>(null);
@@ -85,7 +55,7 @@ export function HomePage() {
         <div className="mu-hero-copy">
           <div className="mu-eyebrow">MUSASHI</div>
           <h1>منظومة واحدة، بخمس خدمات واضحة.</h1>
-          <p>بوت واتساب، الألعاب، MUSASHI ANIME، المانجا، ومنصة الاستضافة. كل خدمة لها صفحة قصيرة، والحالة المعروضة حقيقية.</p>
+          <p>بوت واتساب، الألعاب، الأنمي، المانجا، ومنصة الاستضافة. كل خدمة لها صفحة قصيرة، والحالة المعروضة حقيقية.</p>
           <div className="mu-hero-actions">
             <a className="mu-btn-primary" href="/bot" onClick={(e) => { e.preventDefault(); go("/bot"); }}>ابدأ ببوت واتساب</a>
             <a className="mu-btn-secondary" href="/license" onClick={(e) => { e.preventDefault(); go("/license"); }}>الترخيص والنسبة</a>
@@ -120,64 +90,41 @@ export function HomePage() {
   );
 }
 
-export function ServicePage({ id }: { id: "games" | "anime" | "manga" }) {
-  const { services } = useEcosystem();
-  const service = services.find((s) => s.id === id) || FALLBACK.find((s) => s.id === id)!;
-  const detail = DETAILS[id];
-  return (
-    <section className="mu-page">
-      <div className="mu-page-head">
-        <div>
-          <div className="mu-eyebrow">{detail.eyebrow}</div>
-          <h1>{service.title}</h1>
-          <p>{service.summary}</p>
-        </div>
-        <Status service={service} />
-      </div>
-      <div className="mu-panel mu-panel-inner">
-        <ul className="mu-plain-list">
-          {detail.points.map((point) => <li key={point}>{point}</li>)}
-        </ul>
-        <p className="mu-small-print">المسار القصير للخدمة الحية: <code dir="ltr">{id === "games" ? "/clanwars" : id === "anime" ? "/anime" : "/manga"}</code></p>
-        {service.status !== "available" && (
-          <div className="mu-empty">
-            <div className="mu-empty-symbol">◌</div>
-            <h3>غير متاح حالياً</h3>
-            <p>{detail.empty}</p>
-          </div>
-        )}
-        <div className="mu-hero-actions">
-          <ServiceActions service={service} />
-          <a className="mu-btn-secondary" href="/" onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function HostPage() {
   return (
     <section className="mu-page">
-      <div className="mu-page-head">
-        <div>
+      <div className="mu-hero mu-hero-service">
+        <div className="mu-hero-copy">
           <div className="mu-eyebrow">MUSASHI HOST</div>
           <h1>منصة الاستضافة</h1>
-          <p>لوحة عربية خاصة لتشغيل المواقع والبوتات والواجهات وقواعد البيانات.</p>
+          <p>لوحة عربية خاصة لتشغيل المواقع والبوتات والواجهات وقواعد البيانات. التسجيل العام مغلق.</p>
+          <div className="mu-hero-actions">
+            <span className="mu-btn-disabled" aria-disabled="true">لا يوجد دخول عام</span>
+            <a className="mu-btn-secondary" href="/" onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
+          </div>
         </div>
+      </div>
+      <div className="mu-service-meta">
         <span className="mu-status mu-status-private">خاصة — بلا تسجيل عام</span>
       </div>
-      <div className="mu-panel mu-panel-inner">
-        <ul className="mu-plain-list">
-          <li>التسجيل والدعوات مغلقان. الدخول للحسابات المصرّح لها فقط.</li>
-          <li>الخدمات: موقع، بوت، واجهة، عامل، قاعدة بيانات، أو حاوية مخصصة.</li>
-          <li>لا فوترة ولا اشتراكات ولا عملاء خارجيون.</li>
-          <li>كلمات السر والأسرار لا تظهر في هذا الموقع.</li>
-        </ul>
-        <div className="mu-empty">
-          <div className="mu-empty-symbol">▣</div>
-          <h3>لا يوجد دخول عام</h3>
-          <p>هذه الصفحة تعريفية فقط. لا نعرض رابط لوحة داخلي ولا بيانات دخول.</p>
-        </div>
+      <div className="mu-feature-grid">
+        <article className="mu-panel mu-feature-card">
+          <h2>دخول مصرّح فقط</h2>
+          <p>التسجيل والدعوات مغلقان. الدخول للحسابات المصرّح لها فقط، بلا نموذج عام على هذا الموقع.</p>
+        </article>
+        <article className="mu-panel mu-feature-card">
+          <h2>خدمات التشغيل</h2>
+          <p>موقع، بوت، واجهة، عامل، قاعدة بيانات، أو حاوية مخصصة. التفاصيل الداخلية لا تُعرض هنا.</p>
+        </article>
+        <article className="mu-panel mu-feature-card">
+          <h2>بلا أسرار ظاهرة</h2>
+          <p>لا فوترة ولا اشتراكات ولا عملاء خارجيون. كلمات السر والأسرار لا تظهر في هذا الموقع.</p>
+        </article>
+      </div>
+      <div className="mu-panel mu-empty">
+        <div className="mu-empty-symbol">▣</div>
+        <h3>لا يوجد دخول عام</h3>
+        <p>هذه الصفحة تعريفية فقط. لا نعرض رابط لوحة داخلي ولا بيانات دخول.</p>
       </div>
     </section>
   );
@@ -195,13 +142,14 @@ export function LicensePage() {
       </div>
       <div className="mu-panel mu-panel-inner mu-license">
         <p>MUSASHI مشتق جزئياً من Al-Jin WhatsApp Bot.</p>
-        <p>
-          المصدر الأصلي:
-          {" "}
-          <a href="https://github.com/themalik-g/al-jin-whatsapp-bot" rel="noopener noreferrer">github.com/themalik-g/al-jin-whatsapp-bot</a>
+        <p className="mu-license-source">
+          <span>المصدر الأصلي:</span>
+          <a href="https://github.com/themalik-g/al-jin-whatsapp-bot" rel="noopener noreferrer">
+            <code dir="ltr">github.com/themalik-g/al-jin-whatsapp-bot</code>
+          </a>
         </p>
         <p>حقوق النشر: MALIK وAhmed (Musashi)، 2026.</p>
-        <p>النص الكامل في ملف LICENSE داخل المستودع.</p>
+        <p>النص الكامل في ملف LICENSE داخل المستودع. رخصة MIT تسمح بالاستخدام مع الإبقاء على إشعار الحقوق.</p>
       </div>
     </section>
   );

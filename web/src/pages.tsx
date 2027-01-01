@@ -244,18 +244,29 @@ export function CommandsPage() {
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
   useEffect(() => { get("/api/commands").then(setData).catch((e) => setErr(errMsg(e))); }, []);
-  const cats = useMemo(() => (data?.categories ?? []).filter((c: J) => c.title.includes(q.trim())), [data, q]);
+  const needle = q.trim();
+  const cats = useMemo(() => (data?.categories ?? []).filter((c: J) => {
+    if (!needle) return true;
+    if (String(c.title || "").includes(needle)) return true;
+    return (c.names || []).some((name: string) => name.includes(needle));
+  }), [data, needle]);
+  const shownCommands = (open?.commands ?? []).filter((c: J) => !needle || String(c.name || "").includes(needle) || String(c.desc || "").includes(needle));
   const show = async (id: string) => { try { setOpen(await get(`/api/commands/${id}`)); } catch (e) { setErr(errMsg(e)); } };
 
   return (
     <section className="mu-page">
       <Head eyebrow="COMMAND LIBRARY" title="دليل الأوامر" text={data ? `${data.total} أمراً في ${data.categories.length} تصنيفات.` : "جارٍ التحميل…"}
-        aside={<label className="mu-search"><span aria-hidden="true">⌕</span><input value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="ابحث في التصنيفات" aria-label="ابحث في تصنيفات الأوامر" /></label>} />
+        aside={<label className="mu-search"><span aria-hidden="true">⌕</span><input dir="auto" value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="ابحث في الأوامر أو التصنيفات" aria-label="ابحث في الأوامر أو التصنيفات" /></label>} />
       <Err text={err} />
       {open ? (
         <div className="mu-panel mu-panel-inner">
-          <div className="mu-panel-title"><h2>{open.icon} {open.title} <small>({open.count})</small></h2><button className="mu-btn-quiet" type="button" onClick={() => setOpen(null)}>رجوع</button></div>
-          <ul className="mu-cmd-list">{open.commands.map((c: J) => <li key={c.name}><code dir="ltr">{c.name}</code><span>{c.desc || "—"}</span></li>)}</ul>
+          <div className="mu-panel-title"><h2>{open.icon} {open.title} <small>({shownCommands.length})</small></h2><button className="mu-btn-quiet" type="button" onClick={() => setOpen(null)}>رجوع</button></div>
+          {shownCommands.length ? (
+            <ul className="mu-cmd-list">{shownCommands.map((c: J) => {
+              const arabic = /[\u0600-\u06FF]/.test(String(c.name || ""));
+              return <li key={c.name}><code dir={arabic ? "rtl" : "ltr"}>{c.name}</code><span>{c.desc || "—"}</span></li>;
+            })}</ul>
+          ) : <Empty symbol="⌕" title="لا أوامر مطابقة" text="جرّب كلمة أخرى، أو ارجع إلى التصنيفات." />}
         </div>
       ) : (
         <div className="mu-categories">
@@ -322,7 +333,7 @@ export function GroupChatPage() {
           <label className="mu-field-label" htmlFor="mu-chat-name">اسمك (2–24 حرفاً)</label>
           <input className="mu-phone-input" id="mu-chat-name" maxLength={24} value={name} onChange={(e) => setName(e.currentTarget.value)} required />
           <label className="mu-field-label" htmlFor="mu-chat-av">صورة (اختيارية)</label>
-          <div className="mu-actions-row" style={{ alignItems: "center" }}>
+          <div className="mu-actions-row mu-chat-avatar-row">
             <label className="mu-btn-secondary mu-file-btn">اختيار صورة<input id="mu-chat-av" type="file" accept="image/png,image/jpeg,image/webp" onChange={async (e) => { const f = e.currentTarget.files?.[0]; if (f) { try { setAvatar(await shrinkAvatar(f)); } catch { setErr("تعذّر قراءة الصورة."); } } }} /></label>
             {avatar && <Avatar src={avatar} name={name || "؟"} />}
           </div>
@@ -401,7 +412,7 @@ export function ComplaintsPage({ owner }: Common) {
           <label className="mu-field-label" htmlFor="mu-c-type">النوع</label>
           <select className="mu-phone-input" id="mu-c-type" value={type} onChange={(e) => setType(e.currentTarget.value)}>{Object.entries(types).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           <label className="mu-field-label" htmlFor="mu-c-text">التفاصيل</label>
-          <textarea className="mu-phone-input mu-textarea" id="mu-c-text" rows={5} maxLength={1000} value={text} onChange={(e) => setText(e.currentTarget.value)} required />
+          <textarea className="mu-phone-input mu-textarea" id="mu-c-text" rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.currentTarget.value)} required />
           <label className="mu-field-label" htmlFor="mu-c-contact">وسيلة تواصل اختيارية</label>
           <input className="mu-phone-input" id="mu-c-contact" dir="ltr" maxLength={40} value={contact} onChange={(e) => setContact(e.currentTarget.value)} />
           <Err text={err} />{ok && <div className="mu-inline-alert">{ok}</div>}
@@ -477,7 +488,7 @@ export function ChannelPage() {
       <div className="mu-panel mu-panel-inner" style={{ marginBottom: 14 }}>
         <div className="mu-panel-title"><h2>📢 قناة واتساب الرسمية</h2></div>
         {c?.url ? <a className="mu-btn-primary" href={c.url} target="_blank" rel="noopener noreferrer">فتح القناة</a>
-          : <p className="mu-small-print">رابط القناة غير متاح حالياً. لن نعرض رابطاً طويلاً أو غير مكتمل.</p>}
+          : <Empty symbol="📢" title="القناة غير متاحة حالياً" text="رابط القناة غير متاح حالياً. لن نعرض رابطاً طويلاً أو غير مكتمل." />}
       </div>
       <div className="mu-panel mu-panel-inner">
         <div className="mu-panel-title"><h2>إعلانات المطور</h2></div>
