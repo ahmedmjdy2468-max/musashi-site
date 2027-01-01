@@ -1,0 +1,81 @@
+import { $, $$ } from './env.ts';
+
+const setupScroll = (): void => {
+  const bar = $('#progress');
+  const nav = $('#nav');
+  let queued = false;
+  const update = (): void => {
+    queued = false;
+    const room = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${room > 0 ? Math.min(1, window.scrollY / room) : 0})`;
+    nav.classList.toggle('is-stuck', window.scrollY > 24);
+  };
+  const ask = (): void => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask, { passive: true });
+  update();
+};
+
+const setupSpy = (): void => {
+  const links = $$('[data-nav]');
+  const sections = [...new Set(links.map((l) => l.dataset.nav ?? ''))].map((id) => $(`#${id}`));
+  const mark = (id: string): void => {
+    for (const l of links) {
+      if (l.dataset.nav === id) l.setAttribute('aria-current', 'true');
+      else l.removeAttribute('aria-current');
+    }
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) if (e.isIntersecting) mark(e.target.id);
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  sections.forEach((s) => io.observe(s));
+  mark('home');
+};
+
+const setupReveal = (): void => {
+  const io = new IntersectionObserver(
+    (entries) => {
+      let delay = 0;
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        el.style.transitionDelay = `${Math.min(delay, 320)}ms`;
+        delay += 55;
+        el.classList.add('is-in');
+        el.addEventListener('transitionend', () => (el.style.transitionDelay = ''), { once: true });
+        io.unobserve(el);
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.04 },
+  );
+  $$('.reveal').forEach((el) => io.observe(el));
+};
+
+/** Moves the gold light on card borders to where the pointer is. */
+const setupGlow = (): void => {
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      const card = (e.target as Element).closest?.<HTMLElement>('.glass');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+      card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+    },
+    { passive: true },
+  );
+};
+
+export const setupPage = (): void => {
+  setupScroll();
+  setupSpy();
+  setupReveal();
+  setupGlow();
+};
