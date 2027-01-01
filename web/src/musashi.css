@@ -286,6 +286,9 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-chat-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .mu-login { max-width: 560px; width: 100%; }
 .mu-chat-avatar-row { align-items: center; }
+.mu-chat-join-photo { display: block; }
+.mu-chat-join-submit { margin-top: 12px; }
+.mu-login :is(input, button, .mu-file-btn) { scroll-margin-top: 76px; scroll-margin-bottom: 16px; }
 .mu-hero-compact { margin-top: 16px; }
 .mu-hero-compact .mu-hero-copy { padding: 22px 22px; }
 .mu-otp { letter-spacing: .35em; text-align: center; }
@@ -492,6 +495,52 @@ img, svg, video { max-width: 100%; height: auto; }
 
 @media (max-width: 860px) {
   .mu-sidebar { padding-top: 0; }
+}
+
+@media (max-width: 860px) and (max-height: 700px) {
+  .mu-page:has(.mu-chat-room) { padding-top: 8px; }
+  .mu-page:has(.mu-chat-room) .mu-page-head { margin-bottom: 8px; }
+  .mu-chat-room { min-height: 0; }
+  .mu-chat-list { min-height: 88px; max-height: min(28vh, 220px); }
+}
+
+@media (max-width: 860px) and (max-height: 520px) {
+  .mu-page:has(.mu-chat-room) { padding-top: 6px; }
+  .mu-page:has(.mu-chat-room) .mu-page-head { margin-bottom: 6px; }
+  .mu-page:has(.mu-chat-room) .mu-page-head h1 { font-size: 22px; margin: 2px 0; }
+  .mu-page:has(.mu-chat-room) .mu-page-head p { font-size: 13px; line-height: 1.45; }
+  .mu-chat-room { padding-top: 10px; padding-bottom: 10px; gap: 8px; }
+  .mu-chat-list { min-height: 64px; max-height: 22vh; }
+  .mu-page:has(.mu-chat-join) { padding-top: 6px; }
+  .mu-page:has(.mu-chat-join) .mu-page-head { margin-bottom: 6px; }
+  .mu-page:has(.mu-chat-join) .mu-page-head h1 { font-size: 22px; margin: 2px 0; }
+  .mu-page:has(.mu-chat-join) .mu-page-head p { font-size: 13px; line-height: 1.4; }
+  .mu-chat-join.mu-panel-inner { padding-top: 10px; padding-bottom: 10px; }
+  .mu-chat-join .mu-panel-title { margin-bottom: 6px; }
+  .mu-chat-join .mu-field-label { margin-top: 6px; }
+}
+
+@media (min-width: 560px) and (max-width: 860px) and (max-height: 520px) {
+  .mu-page:has(.mu-chat-join) { padding-top: 2px; }
+  .mu-page:has(.mu-chat-join) .mu-page-head { margin-bottom: 2px; }
+  .mu-page:has(.mu-chat-join) .mu-page-head h1 { font-size: 20px; margin: 0; line-height: 1.25; }
+  .mu-page:has(.mu-chat-join) .mu-page-head p { font-size: 12px; line-height: 1.35; margin: 2px 0 0; }
+  .mu-chat-join.mu-panel-inner { padding: 8px 12px; padding-inline-end: 76px; }
+  .mu-chat-join .mu-panel-title { margin-bottom: 2px; }
+  .mu-chat-join .mu-field-label { margin: 4px 0 3px; }
+  .mu-chat-join .mu-phone-input { padding: 6px 10px; }
+  .mu-chat-join { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: end; }
+  .mu-chat-join .mu-panel-title,
+  .mu-chat-join > .mu-field-label,
+  .mu-chat-join > .mu-phone-input,
+  .mu-chat-join .mu-form-error { grid-column: 1 / -1; }
+  .mu-chat-join-photo { display: block; grid-column: 1; min-width: 0; order: 1; }
+  .mu-chat-join-submit { margin-top: 6px; grid-column: 2; order: 2; }
+  .mu-chat-join .mu-form-error { order: 3; margin-top: 6px; padding: 6px 8px; line-height: 1.35; }
+  .mu-chat-join-submit .mu-btn-primary { min-width: 88px; }
+  .mu-chat-join:has(.mu-form-error) .mu-panel-title { display: none; }
+  .mu-page:has(.mu-chat-join .mu-form-error) .mu-page-head p,
+  .mu-page:has(.mu-chat-join .mu-form-error) .mu-eyebrow { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
