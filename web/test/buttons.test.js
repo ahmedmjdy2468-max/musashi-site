@@ -37,4 +37,14 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(shell, /theme-color/);
   assert.match(shell, /#f4f7f5/);
   assert.match(shell, /document\.body\.style\.background/);
+  assert.match(css, /\.mu\[data-mode="light"\]\[data-palette="wisteria"\]/);
+  assert.match(css, /--accent:#5b348c/);
+  assert.match(css, /--accent:#7a4e0d/);
+  assert.match(css, /--accent:#3a4a86/);
+  assert.match(css, /--danger: #9a3140/);
+  assert.match(css, /\.mu\[data-mode="light"\] \.mu-toggle\[aria-checked="true"\] span \{ background: #fff; \}/);
+  assert.match(css, /\.mu a\.mu-skip \{[^}]*color: #fff/);
+  assert.match(css, /\.mu a\.mu-skip:focus \{ top: 12px; \}/);
+  assert.match(css, /\.mu-palette\[aria-pressed="true"\]/);
+  assert.match(css, /accent-color: var\(--accent\)/);
 });
