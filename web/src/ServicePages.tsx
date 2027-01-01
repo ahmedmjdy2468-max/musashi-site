@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { go, hrefFor } from "./routes";
+import { GoButton, OpenButton } from "./actions";
 import { useEcosystem } from "./Ecosystem";
 
 function withPaths(text: string): ReactNode[] {
@@ -101,14 +101,14 @@ export function ServiceDetailPage({ id, download = false }: { id: ServiceId; dow
           <p>{lead}</p>
           <div className="mu-hero-actions">
             {available ? (
-              <a className="mu-btn-primary" href={openHref}>{download ? "افتح صفحة التحميل" : `افتح ${page.title}`}</a>
+              <OpenButton className="mu-btn-primary" href={openHref || ""}>{download ? "افتح صفحة التحميل" : `افتح ${page.title}`}</OpenButton>
             ) : (
               <span className="mu-btn-disabled" aria-disabled="true">{download ? "التحميل غير متاح حالياً" : "غير متاح حالياً"}</span>
             )}
             {id === "manga" && !download && (
-              <a className="mu-btn-secondary" href={hrefFor("/manga/download")} onClick={(e) => { e.preventDefault(); go("/manga/download"); }}>تحميل التطبيق</a>
+              <GoButton className="mu-btn-secondary" path="/manga/download">تحميل التطبيق</GoButton>
             )}
-            <a className="mu-btn-secondary" href={hrefFor("/")} onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
+            <GoButton className="mu-btn-secondary" path="/">العودة للرئيسية</GoButton>
           </div>
         </div>
       </div>

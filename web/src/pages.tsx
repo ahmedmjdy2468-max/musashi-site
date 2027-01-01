@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, get, post, patch, del, listen, fmtDate, fmtTime, type J } from "./api";
 import type { Owner } from "./useOwner";
+import { OpenButton } from "./actions";
 
 type Common = { owner: Owner; goTo: (id: string) => void; toast: (m: string) => void };
 
@@ -487,7 +488,7 @@ export function ChannelPage() {
       <Head eyebrow="OFFICIAL CHANNEL" title="قناة البوت" text="القناة الرسمية على واتساب وإعلانات المطور." />
       <div className="mu-panel mu-panel-inner" style={{ marginBottom: 14 }}>
         <div className="mu-panel-title"><h2>📢 قناة واتساب الرسمية</h2></div>
-        {c?.url ? <a className="mu-btn-primary" href={c.url} target="_blank" rel="noopener noreferrer">فتح القناة</a>
+        {c?.url ? <OpenButton className="mu-btn-primary" href={c.url} newTab>فتح القناة</OpenButton>
           : <Empty symbol="📢" title="القناة غير متاحة حالياً" text="رابط القناة غير متاح حالياً. لن نعرض رابطاً طويلاً أو غير مكتمل." />}
       </div>
       <div className="mu-panel mu-panel-inner">

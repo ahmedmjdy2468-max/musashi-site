@@ -184,6 +184,7 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-cmd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .mu-cmd-chips code { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--accent); direction: rtl; font-family: inherit; }
 .mu-license a { color: var(--accent); }
+.mu-footer-link { border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
 .mu-license p { margin: 0 0 12px; line-height: 1.9; color: var(--muted); }
 .mu-license p:last-child { margin-bottom: 0; }
 .mu-license-source { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }

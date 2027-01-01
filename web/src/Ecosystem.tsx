@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { get, type J } from "./api";
-import { go, hrefFor } from "./routes";
+import { GoButton, OpenButton } from "./actions";
+import { go } from "./routes";
 
 type Service = {
   id: string;
@@ -36,13 +37,13 @@ function Status({ service }: { service: Service }) {
 
 function ServiceActions({ service }: { service: Service }) {
   if (service.id === "bot") {
-    return <a className="mu-btn-primary" href={hrefFor("/bot")} onClick={(e) => { e.preventDefault(); go("/bot"); }}>افتح بوت واتساب</a>;
+    return <GoButton className="mu-btn-primary" path="/bot">افتح بوت واتساب</GoButton>;
   }
   if (service.id === "host") {
-    return <a className="mu-btn-primary" href={hrefFor("/host")} onClick={(e) => { e.preventDefault(); go("/host"); }}>تفاصيل الاستضافة</a>;
+    return <GoButton className="mu-btn-primary" path="/host">تفاصيل الاستضافة</GoButton>;
   }
   if (service.status === "available" && service.openHref) {
-    return <a className="mu-btn-primary" href={service.openHref}>افتح {service.title}</a>;
+    return <OpenButton className="mu-btn-primary" href={service.openHref}>{`افتح ${service.title}`}</OpenButton>;
   }
   return <span className="mu-btn-disabled" aria-disabled="true">غير متاح حالياً</span>;
 }
@@ -57,8 +58,8 @@ export function HomePage() {
           <h1>منظومة واحدة، بخمس خدمات واضحة.</h1>
           <p>بوت واتساب، الألعاب، الأنمي، المانجا، ومنصة الاستضافة. كل خدمة لها صفحة قصيرة، والحالة المعروضة حقيقية.</p>
           <div className="mu-hero-actions">
-            <a className="mu-btn-primary" href={hrefFor("/bot")} onClick={(e) => { e.preventDefault(); go("/bot"); }}>ابدأ ببوت واتساب</a>
-            <a className="mu-btn-secondary" href={hrefFor("/license")} onClick={(e) => { e.preventDefault(); go("/license"); }}>الترخيص والنسبة</a>
+            <GoButton className="mu-btn-primary" path="/bot">ابدأ ببوت واتساب</GoButton>
+            <GoButton className="mu-btn-secondary" path="/license">الترخيص والنسبة</GoButton>
           </div>
         </div>
       </div>
@@ -75,12 +76,7 @@ export function HomePage() {
             </div>
             <p>{service.summary}</p>
             <div className="mu-hero-actions">
-              <a className="mu-btn-secondary" href={hrefFor(service.id === "games" ? "/games" : service.id === "anime" ? "/anime" : service.id === "manga" ? "/manga" : service.href)}
-                onClick={(e) => {
-                  const local = service.id === "bot" ? "/bot" : service.id === "host" ? "/host" : `/${service.id}`;
-                  e.preventDefault();
-                  go(local);
-                }}>التفاصيل</a>
+              <GoButton className="mu-btn-secondary" path={service.id === "bot" ? "/bot" : service.id === "host" ? "/host" : `/${service.id}`}>التفاصيل</GoButton>
               <ServiceActions service={service} />
             </div>
           </article>
@@ -100,7 +96,7 @@ export function HostPage() {
           <p>لوحة عربية خاصة لتشغيل المواقع والبوتات والواجهات وقواعد البيانات. التسجيل العام مغلق.</p>
           <div className="mu-hero-actions">
             <span className="mu-btn-disabled" aria-disabled="true">لا يوجد دخول عام</span>
-            <a className="mu-btn-secondary" href={hrefFor("/")} onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
+            <GoButton className="mu-btn-secondary" path="/">العودة للرئيسية</GoButton>
           </div>
         </div>
       </div>
@@ -143,10 +139,8 @@ export function LicensePage() {
       <div className="mu-panel mu-panel-inner mu-license">
         <p>MUSASHI مشتق جزئياً من Al-Jin WhatsApp Bot.</p>
         <p className="mu-license-source">
-          <span>المصدر الأصلي:</span>
-          <a href="https://github.com/themalik-g/al-jin-whatsapp-bot" rel="noopener noreferrer">
-            <code dir="ltr">github.com/themalik-g/al-jin-whatsapp-bot</code>
-          </a>
+          <span>المصدر الأصلي: Al-Jin WhatsApp Bot</span>
+          <OpenButton className="mu-btn-secondary" href="https://github.com/themalik-g/al-jin-whatsapp-bot" newTab>فتح المصدر الأصلي</OpenButton>
         </p>
         <p>حقوق النشر: MALIK وAhmed (Musashi)، 2026.</p>
         <p>النص الكامل في ملف LICENSE داخل المستودع. رخصة MIT تسمح بالاستخدام مع الإبقاء على إشعار الحقوق.</p>
@@ -164,8 +158,8 @@ export function MissingPage() {
           <h1>الصفحة غير موجودة</h1>
           <p>هذا المسار ليس ضمن صفحات المنظومة. لن نعرض محتوى بديلاً أو بيانات غير موجودة.</p>
           <div className="mu-hero-actions">
-            <a className="mu-btn-primary" href={hrefFor("/")} onClick={(e) => { e.preventDefault(); go("/"); }}>العودة للرئيسية</a>
-            <a className="mu-btn-secondary" href={hrefFor("/bot")} onClick={(e) => { e.preventDefault(); go("/bot"); }}>بوت واتساب</a>
+            <GoButton className="mu-btn-primary" path="/">العودة للرئيسية</GoButton>
+            <GoButton className="mu-btn-secondary" path="/bot">بوت واتساب</GoButton>
           </div>
         </div>
       </div>
@@ -177,7 +171,7 @@ export function SiteFooter() {
   return (
     <footer className="mu-footer">
       <span><b>MUSASHI</b> · رخصة MIT · نسبة Al-Jin محفوظة</span>
-      <a href={hrefFor("/license")} onClick={(e) => { e.preventDefault(); go("/license"); }}>الترخيص</a>
+      <button className="mu-footer-link" type="button" onClick={() => go("/license")}>الترخيص</button>
     </footer>
   );
 }
