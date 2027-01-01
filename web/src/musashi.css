@@ -409,7 +409,8 @@ img, svg, video { max-width: 100%; height: auto; }
   .mu-hero-actions, .mu-eco-card .mu-hero-actions, .mu-code-slot, .mu-step-list { padding-inline-end: 60px; }
   .mu-service-meta, .mu-stat, .mu-search { padding-inline-end: 0; }
   .mu-feature-card, .mu-empty, .mu-eco-card { padding-inline-end: 76px; padding-bottom: 20px; }
-  .mu-search { width: 100%; }
+  .mu-search { width: calc(100% - 64px); }
+  .mu-categories { padding-inline-end: 76px; }
   .mu-cmd-list li { flex-direction: column; gap: 4px; }
   .mu-panel-inner, .mu-setting-section, .mu-chat-room { padding-inline-end: 76px; }
   .mu-palette-grid { padding-bottom: 72px; }
