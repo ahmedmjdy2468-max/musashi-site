@@ -83,4 +83,13 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.equal(css.includes(".mu button, .mu a { color: inherit; }"), false);
   const routes = readFileSync(new URL("../src/routes.ts", import.meta.url), "utf8");
   assert.match(routes, /shell\.scrollTo\(\{ top: 0, behavior: "smooth" \}\)/);
+  assert.match(css, /\.mu-sidebar \{[^}]*padding: 14px 14px 12px;/);
+  assert.match(css, /\.mu-nav-item \{[^}]*min-height: 40px;/);
+  assert.match(css, /\.mu-nav-item \{ min-height: 44px; \}/);
+  assert.match(css, /@media \(max-height: 900px\)/);
+  assert.match(css, /@media \(max-height: 780px\)/);
+  assert.match(css, /@media \(max-height: 740px\)/);
+  assert.match(css, /padding-bottom: calc\(12px \+ env\(safe-area-inset-bottom\)\);/);
+  assert.match(routes, /label: "الترخيص"/);
+  assert.match(routes, /label: "لوحة المطور"/);
 });
