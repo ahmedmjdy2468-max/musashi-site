@@ -170,7 +170,7 @@ export function MissingPage() {
 export function SiteFooter() {
   return (
     <footer className="mu-footer">
-      <span><b>MUSASHI</b> · رخصة MIT · نسبة Al-Jin محفوظة</span>
+      <span className="mu-footer-copy"><span><b>MUSASHI</b> · رخصة MIT</span><span className="mu-footer-keep">نسبة Al-Jin محفوظة</span></span>
       <button className="mu-footer-link" type="button" onClick={() => go("/license")}>الترخيص</button>
     </footer>
   );

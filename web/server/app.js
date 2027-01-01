@@ -486,7 +486,7 @@ export function createApp({ cfg, store, adapter }) {
 
   // ───────── لوحة المطور ─────────
   app.post("/api/dev/login", limit("dev-login-ip", 20, 15 * 60_000), (req, res) => {
-    if (!cfg.devPasswordHash) return bad(res, 503, "DISABLED", "لوحة المطور غير مفعّلة (DEV_PASSWORD_HASH غير مضبوط).");
+    if (!cfg.devPasswordHash) return bad(res, 503, "DISABLED", "لوحة المطور غير مفعّلة على هذا الخادم.");
     const lock = devLock.check("global");
     if (lock.locked) return bad(res, 423, "LOCKED", "قُفل دخول المطور مؤقتاً.", { retryAfter: lock.retryAfter });
     if (!verifyPassword(req.body?.password ?? "", cfg.devPasswordHash)) {

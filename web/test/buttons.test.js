@@ -24,4 +24,9 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(kb, /مساعد موساشي/);
   assert.equal(kb.includes("«تثبيت»"), false);
   assert.equal(kb.includes("على /bot"), false);
+  const ownerPages = readFileSync(new URL("../src/pages.tsx", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../server/app.js", import.meta.url), "utf8");
+  assert.equal(ownerPages.includes("DEV_PASSWORD_HASH"), false);
+  assert.equal(app.includes("DEV_PASSWORD_HASH"), false);
+  assert.match(ownerPages, /لوحة المطور غير مفعّلة على هذا الخادم/);
 });

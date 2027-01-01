@@ -527,7 +527,7 @@ export function DevConsolePage({ toast }: Common) {
       {auth === null ? null : !auth ? (
         <form className="mu-panel mu-panel-inner mu-login" onSubmit={login}>
           <div className="mu-panel-title"><h2>🔐 دخول المطور</h2></div>
-          {!enabled && <div className="mu-form-error">لوحة المطور غير مفعّلة: اضبط DEV_PASSWORD_HASH في الخادم.</div>}
+          {!enabled && <div className="mu-form-error">لوحة المطور غير مفعّلة على هذا الخادم.</div>}
           <label className="mu-field-label" htmlFor="mu-dev-pw">كلمة السر</label>
           <div className="mu-phone-wrap"><input className="mu-phone-input" id="mu-dev-pw" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.currentTarget.value)} required />
             <button className="mu-btn-primary" type="submit" disabled={!pw || !enabled}>دخول</button></div>
