@@ -92,4 +92,6 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /padding-bottom: calc\(12px \+ env\(safe-area-inset-bottom\)\);/);
   assert.match(routes, /label: "الترخيص"/);
   assert.match(routes, /label: "لوحة المطور"/);
+  assert.match(css, /@media \(min-width: 861px\) \{\s*\.mu-page \{ padding-inline-end: 108px; \}/);
+  assert.match(css, /@media \(min-width: 861px\) \{\s*\.mu-footer \{ padding-inline-end: 108px; \}/);
 });

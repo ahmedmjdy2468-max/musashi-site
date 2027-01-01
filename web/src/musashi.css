@@ -120,6 +120,9 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-menu-button { display: none; place-items: center; }
 
 .mu-page { width: min(100%, 1080px); margin: 0 auto; padding-top: 24px; }
+@media (min-width: 861px) {
+  .mu-page { padding-inline-end: 108px; }
+}
 .mu-page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 0 0 20px; }
 .mu-eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
 .mu-page-head h1, .mu-hero-copy h1 { margin: 6px 0; font-size: clamp(26px, 4vw, 40px); line-height: 1.35; }
@@ -311,6 +314,9 @@ img, svg, video { max-width: 100%; height: auto; }
 .mu-preview-pill { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold); }
 
 .mu-footer { width: min(100%, 1080px); margin: 28px auto 0; padding: 16px 0 28px; border-top: 1px solid var(--line); color: var(--faint); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (min-width: 861px) {
+  .mu-footer { padding-inline-end: 108px; }
+}
 .mu-plain-list code, .mu-small-print code { direction: ltr; unicode-bidi: isolate; color: var(--accent); }
 .mu-file-btn { position: relative; overflow: hidden; }
 .mu-file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
