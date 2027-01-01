@@ -20,4 +20,8 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.equal(assistant.includes("موشي"), false);
   assert.match(assistant, /مساعد موساشي/);
   assert.match(css, /\.mu-search:focus-within/);
+  const kb = readFileSync(new URL("../server/assistant.js", import.meta.url), "utf8");
+  assert.match(kb, /مساعد موساشي/);
+  assert.equal(kb.includes("«تثبيت»"), false);
+  assert.equal(kb.includes("على /bot"), false);
 });

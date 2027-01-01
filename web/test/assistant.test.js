@@ -34,8 +34,17 @@ test("مساعد: قاعدة المعرفة المحلية تجيب بالعرب
   const missing = answerOffline("فتحت صفحة غير موجودة");
   assert.ok(missing.includes("الصفحة غير موجودة"), "سؤال المسار الناقص يذكر صفحة عدم الوجود");
   const identity = answerOffline("من أنت");
-  assert.ok(identity.includes("MUSASHI"), "تعريف المساعد يذكر هوية MUSASHI");
+  assert.ok(identity.includes("مساعد موساشي"), "تعريف المساعد يذكر اسم موساشي");
   assert.equal(identity.includes("موشي"), false);
+  const codeHelp = answerOffline("الكود ما يظهر");
+  assert.ok(codeHelp.includes("تجهيز الإقران"), "إجابة الكود تذكر زر التجهيز الظاهر");
+  assert.equal(codeHelp.includes("«تثبيت»"), false);
+  const reconnect = answerOffline("البوت انفصل ما الحل");
+  assert.ok(reconnect.includes("تجهيز الإقران"), "إجابة الانفصال تذكر زر التجهيز الظاهر");
+  assert.equal(reconnect.includes("«تثبيت»"), false);
+  const eco = answerOffline("ما هي المنظومة");
+  assert.equal(eco.includes("/bot"), false, "إجابة المنظومة لا تطبع مساراً مكشوفاً");
+  assert.ok(eco.includes("بوت واتساب"), "إجابة المنظومة تذكر خدمة البوت");
 });
 
 test("مساعد: الواجهة تعمل بلا مفتاح — مصدر kb — وتنظّف السؤال", async () => {
