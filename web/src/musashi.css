@@ -347,11 +347,11 @@ img, svg, video { max-width: 100%; height: auto; }
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     border-top: 1px solid var(--line);
   }
-  .mu-bottom-nav a {
+  .mu-bottom-nav button {
     min-height: 48px; display: grid; place-items: center; text-align: center;
-    text-decoration: none; color: var(--muted); font-size: 11px; font-weight: 700; border-radius: 12px; padding: 4px;
+    border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; border-radius: 12px; padding: 4px; cursor: pointer;
   }
-  .mu-bottom-nav a[aria-current="page"] { color: #fff; background: #157a42; }
+  .mu-bottom-nav button[aria-current="page"] { color: #fff; background: #157a42; }
   .mu-ai-fab, .mu-ai-panel { bottom: calc(92px + env(safe-area-inset-bottom)); }
   .mu-ai-fab { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%; left: 12px; }
   .mu-ai-fab-label { display: none; }

@@ -4,7 +4,7 @@ import { useOwner } from "./useOwner";
 import { HomePage, HostPage, LicensePage, MissingPage, SiteFooter } from "./Ecosystem";
 import { ServiceDetailPage } from "./ServicePages";
 import { assetUrl } from "./basepath.js";
-import { go, hrefFor, pathFor, routeFromLocation, ROUTES, type RouteId } from "./routes";
+import { go, pathFor, routeFromLocation, ROUTES, type RouteId } from "./routes";
 
 const Assistant = lazy(() => import("./Assistant").then((mod) => ({ default: mod.Assistant })));
 const ConnectPanel = lazy(() => import("./pages").then((mod) => ({ default: mod.ConnectPanel })));
@@ -348,10 +348,10 @@ export function MusashiInstall() {
 
       <nav className="mu-bottom-nav" aria-label="تنقل الهاتف">
         {BOTTOM.map((item) => (
-          <a key={item.path} href={hrefFor(item.path)} aria-current={pathFor(route) === item.path || (route === "mangaDownload" && item.path === "/manga") ? "page" : undefined}
-            onClick={(e) => { e.preventDefault(); go(item.path); }}>
+          <button key={item.path} type="button" aria-current={pathFor(route) === item.path || (route === "mangaDownload" && item.path === "/manga") ? "page" : undefined}
+            onClick={() => go(item.path)}>
             {item.label}
-          </a>
+          </button>
         ))}
       </nav>
 
