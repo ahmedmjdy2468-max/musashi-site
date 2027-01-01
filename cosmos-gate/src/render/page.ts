@@ -11,7 +11,7 @@ import { trivia } from './trivia.ts';
 
 const dialogs = (): string => `
   <dialog class="modal" id="entity" aria-labelledby="entity-title">
-    <button type="button" class="iconbtn modal__close" data-close aria-label="أغلق النافذة">${icon('close')}</button>
+    <div class="modal__tools"><button type="button" class="iconbtn" data-close aria-label="أغلق النافذة">${icon('close')}</button></div>
     <div class="modal__scroll" id="entity-body"></div>
   </dialog>
   <dialog class="search" id="search" aria-label="البحث في الموسوعة">
