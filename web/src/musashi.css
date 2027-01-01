@@ -411,11 +411,11 @@ img, svg, video { max-width: 100%; height: auto; }
   .mu-feature-card, .mu-empty, .mu-eco-card { padding-inline-end: 76px; padding-bottom: 20px; }
   .mu-search { width: 100%; }
   .mu-cmd-list li { flex-direction: column; gap: 4px; }
-  .mu-panel-inner, .mu-setting-section { padding-inline-end: 76px; }
+  .mu-panel-inner, .mu-setting-section, .mu-chat-room { padding-inline-end: 76px; }
   .mu-palette-grid { padding-bottom: 72px; }
   .mu-scene-grid { padding-bottom: 72px; padding-inline-end: 56px; }
   .mu-empty { min-height: 0; padding: 12px 8px; padding-inline-end: 76px; padding-bottom: 20px; }
-  .mu-panel-inner .mu-empty { padding-inline: 8px; }
+  .mu-panel-inner .mu-empty, .mu-chat-room .mu-empty { padding-inline: 8px; }
   .mu-footer { padding-inline-end: 76px; }
   .mu-page { padding-top: 14px; }
   .mu-page-head { margin-bottom: 12px; }
