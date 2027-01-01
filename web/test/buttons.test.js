@@ -134,4 +134,12 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /\.mu-page:has\(#mu-connect-card\) \.mu-page-head p \{ display: none; \}/);
   assert.match(css, /#mu-connect-card \.mu-code-value \{ font-size: 18px; letter-spacing: \.08em; \}/);
   assert.match(css, /#mu-connect-card:has\(\.mu-form-error\) \.mu-code-slot \{ display: none; \}/);
+  assert.match(chatPages, /className="mu-panel mu-panel-inner mu-complaint-form"/);
+  assert.match(css, /\.mu-complaint-submit \{ margin-top: 12px; \}/);
+  assert.match(css, /@media \(max-width: 860px\) and \(max-height: 640px\)/);
+  assert.match(css, /\.mu-complaint-form \.mu-textarea \{ min-height: 52px; height: 52px; line-height: 1.4; resize: none; \}/);
+  assert.match(css, /\.mu-page:has\(\.mu-complaint-form\) \.mu-page-head p \{ display: none; \}/);
+  assert.match(css, /\.mu-complaint-form \.mu-panel-title \{ display: none; \}/);
+  assert.match(css, /\.mu-complaint-form \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto;/);
+  assert.match(css, /\.mu-complaint-form \.mu-complaint-submit \{ grid-column: 2; order: 3; margin-top: 0; \}/);
 });

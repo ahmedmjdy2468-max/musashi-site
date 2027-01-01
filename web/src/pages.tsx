@@ -418,16 +418,20 @@ export function ComplaintsPage({ owner }: Common) {
     <section className="mu-page">
       <Head eyebrow="SUPPORT INBOX" title="الشكاوى" text="أرسل شكواك للمطور مباشرة (حتى 3 يومياً) وتابع حالتها وردّه." />
       <div className="mu-install-grid">
-        <form className="mu-panel mu-panel-inner" onSubmit={submit}>
+        <form className="mu-panel mu-panel-inner mu-complaint-form" onSubmit={submit}>
           <div className="mu-panel-title"><h2>شكوى جديدة</h2></div>
-          <label className="mu-field-label" htmlFor="mu-c-type">النوع</label>
-          <select className="mu-phone-input" id="mu-c-type" value={type} onChange={(e) => setType(e.currentTarget.value)}>{Object.entries(types).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+          <div className="mu-complaint-type">
+            <label className="mu-field-label" htmlFor="mu-c-type">النوع</label>
+            <select className="mu-phone-input" id="mu-c-type" value={type} onChange={(e) => setType(e.currentTarget.value)}>{Object.entries(types).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+          </div>
           <label className="mu-field-label" htmlFor="mu-c-text">التفاصيل</label>
           <textarea className="mu-phone-input mu-textarea" id="mu-c-text" rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.currentTarget.value)} required />
-          <label className="mu-field-label" htmlFor="mu-c-contact">وسيلة تواصل اختيارية</label>
-          <input className="mu-phone-input" id="mu-c-contact" dir="ltr" maxLength={40} value={contact} onChange={(e) => setContact(e.currentTarget.value)} />
+          <div className="mu-complaint-contact">
+            <label className="mu-field-label" htmlFor="mu-c-contact">وسيلة تواصل اختيارية</label>
+            <input className="mu-phone-input" id="mu-c-contact" dir="ltr" maxLength={40} value={contact} onChange={(e) => setContact(e.currentTarget.value)} />
+          </div>
           <Err text={err} />{ok && <div className="mu-inline-alert" role="status">{ok}</div>}
-          <div className="mu-actions-row" style={{ marginTop: 12 }}><button className="mu-btn-primary" type="submit" disabled={text.trim().length < 10}>إرسال</button></div>
+          <div className="mu-actions-row mu-complaint-submit"><button className="mu-btn-primary" type="submit" disabled={text.trim().length < 10}>إرسال</button></div>
         </form>
         <div className="mu-panel mu-panel-inner">
           <div className="mu-panel-title"><h2>شكاواي</h2><small>{items.length}</small></div>
