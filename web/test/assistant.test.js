@@ -45,6 +45,10 @@ test("مساعد: قاعدة المعرفة المحلية تجيب بالعرب
   const eco = answerOffline("ما هي المنظومة");
   assert.equal(eco.includes("/bot"), false, "إجابة المنظومة لا تطبع مساراً مكشوفاً");
   assert.ok(eco.includes("بوت واتساب"), "إجابة المنظومة تذكر خدمة البوت");
+  const capacity = answerOffline("كم عدد البوتات؟");
+  assert.ok(capacity.includes("50 بوتاً"), "إجابة السعة تذكر الحد الظاهر");
+  assert.equal(capacity.includes("MAX_BOTS"), false, "إجابة السعة لا تطبع اسم إعداد الخادم");
+  assert.ok(answerOffline("كم عدد البوتات؟", 3).includes("3 بوتات"), "إجابة السعة تتبع حد الخادم الحقيقي");
 });
 
 test("مساعد: الواجهة تعمل بلا مفتاح — مصدر kb — وتنظّف السؤال", async () => {
@@ -73,6 +77,7 @@ test("مساعد: نقطة النهاية — إجابة 200، سؤال فارغ
     assert.equal(ok.json.ok, true);
     assert.equal(ok.json.source, "kb");
     assert.ok(ok.json.reply.includes("50"), "الإجابة تذكر الحد الأقصى 50");
+    assert.equal(String(ok.json.reply).includes("MAX_BOTS"), false, "الإجابة لا تطبع اسم إعداد الخادم");
 
     const empty = await c.post("/api/assistant", { question: "   " });
     assert.equal(empty.status, 400);

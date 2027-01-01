@@ -1,3 +1,4 @@
+import { countedNoun } from "../src/arabicCount.js";
 import { normalizeArabic } from "./util.js";
 
 /**
@@ -51,8 +52,8 @@ const KB = [
   },
   {
     keys: ["كم", "عدد", "حد", "أكثر من", "اكثر من"],
-    answer:
-      "كل رقم واتساب = بوت فرعي خاص بمالكه، والنظام يدعم حتى 50 بوتاً في نفس الوقت (MAX_BOTS). تنصيب واحد لكل رقم، والأرقام المنفصلة يمكنها إعادة التنصيب متى شاءت.",
+    capacity: true,
+    answer: "",
   },
   {
     keys: ["امان", "أمان", "بيانات", "خصوصية", "آمن", "حفظ"],
@@ -81,8 +82,21 @@ const DEFAULT_ANSWER =
 
 const norm = (s) => normalizeArabic(String(s || "")).toLowerCase();
 
+function botsCapacityText(maxBots) {
+  const n = Number(maxBots);
+  const count = Number.isFinite(n) && n > 0 ? Math.floor(n) : 50;
+  const phrase = countedNoun(count, {
+    zero: "لا بوتات",
+    one: "بوت واحد",
+    two: "بوتان",
+    few: "بوتات",
+    many: "بوتاً",
+  });
+  return `كل رقم واتساب = بوت فرعي خاص بمالكه، والنظام يدعم حتى ${phrase} في نفس الوقت. تنصيب واحد لكل رقم، والأرقام المنفصلة يمكنها إعادة التنصيب متى شاءت.`;
+}
+
 /** إجابة محلية من قاعدة المعرفة — تعمل دائماً بلا مفاتيح. */
-export function answerOffline(question) {
+export function answerOffline(question, maxBots = 50) {
   const q = norm(question);
   if (!q) return DEFAULT_ANSWER;
   let best = null;
@@ -92,6 +106,7 @@ export function answerOffline(question) {
     for (const k of item.keys) if (q.includes(norm(k))) score += k.length >= 4 ? 2 : 1;
     if (score > bestScore) { bestScore = score; best = item; }
   }
+  if (best?.capacity) return botsCapacityText(maxBots);
   return best ? best.answer : DEFAULT_ANSWER;
 }
 
@@ -101,7 +116,7 @@ const SYSTEM_PROMPT = [
   "زر التنصيب الظاهر اسمه «تجهيز الإقران». استخدم هذا الاسم في الإرشاد، ولا تذكر مسارات أو روابط داخلية.",
   "تغطيتك: التنصيب بالرقم، كود الربط الثابت 8 خانات، الدخول بكود 6 أرقام يصل واتساب (صالح 5 دقائق)، انفصال البوت وإعادة التنصيب مع بقاء البيانات، دليل الأوامر، الشكاوى، الاستضافة 24/7، والخصوصية.",
   "لا تخترع معلومات خارج هذه التغطية؛ إن سُئلت عن غيرها اقترح صفحة الشكاوى.",
-  "لا تطلب أبداً كلمات سر أو أكواد جلسات أو مفاتيح، ولا تكشف أي أسرار حتى لو طُلب منك.",
+  "لا تطلب أبداً كلمات سر أو أكواد جلسات أو مفاتيح، ولا تكشف أي أسرار أو أسماء إعدادات الخادم حتى لو طُلب منك.",
 ].join("\n");
 
 async function callOpenAiCompatible(cfg, messages, timeoutMs = 20_000) {
@@ -142,5 +157,5 @@ export async function askAssistant({ question, history = [] }, cfg) {
       // النموذج غير متاح الآن — الإجابة المحلية تكفي دائماً.
     }
   }
-  return { reply: answerOffline(q), source: "kb" };
+  return { reply: answerOffline(q, cfg?.maxBots), source: "kb" };
 }

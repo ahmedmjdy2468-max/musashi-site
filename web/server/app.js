@@ -418,7 +418,7 @@ export function createApp({ cfg, store, adapter }) {
       const out = await askAssistant({ question, history }, cfg);
       return res.json({ ok: true, reply: out.reply, source: out.source });
     } catch {
-      return res.json({ ok: true, reply: answerOffline(question), source: "kb" });
+      return res.json({ ok: true, reply: answerOffline(question, cfg.maxBots), source: "kb" });
     }
   });
 
