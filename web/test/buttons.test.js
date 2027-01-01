@@ -127,4 +127,11 @@ test("أزرار الإجراءات لا تطبع روابط أو مسارات �
   assert.match(css, /\.mu-page:has\(\.mu-login\):not\(:has\(\.mu-chat-join\)\),\s*\.mu-page:has\(\.mu-devchat-gate\) \{ padding-top: 4px; \}/);
   assert.match(css, /\.mu-devchat-gate \.mu-empty \{ min-height: 0; padding: 4px 8px 8px; padding-inline-end: 76px; \}/);
   assert.match(css, /\.mu-login:not\(\.mu-chat-join\) \.mu-phone-input \{ padding: 8px 10px; \}/);
+  assert.match(css, /\.mu-page:has\(#mu-connect-card\) \{ padding-top: 4px; \}/);
+  assert.match(css, /#mu-connect-card\.mu-panel-inner \{ padding-top: 8px; padding-bottom: 8px; \}/);
+  assert.match(css, /#mu-connect-card \.mu-phone-input \{ padding: 8px 10px; \}/);
+  assert.match(css, /#mu-connect-card :is\(input, button\) \{ scroll-margin-top: 76px; scroll-margin-bottom: 72px; \}/);
+  assert.match(css, /\.mu-page:has\(#mu-connect-card\) \.mu-page-head p \{ display: none; \}/);
+  assert.match(css, /#mu-connect-card \.mu-code-value \{ font-size: 18px; letter-spacing: \.08em; \}/);
+  assert.match(css, /#mu-connect-card:has\(\.mu-form-error\) \.mu-code-slot \{ display: none; \}/);
 });

@@ -563,6 +563,21 @@ img, svg, video { max-width: 100%; height: auto; }
   .mu-devchat-gate .mu-empty-symbol { width: 32px; height: 32px; margin-bottom: 4px; }
   .mu-devchat-gate .mu-empty p { margin-top: 2px; line-height: 1.4; }
   .mu-devchat-gate .mu-actions-row { margin-top: 4px; }
+  .mu-page:has(#mu-connect-card) { padding-top: 4px; }
+  .mu-page:has(#mu-connect-card) .mu-page-head { margin-bottom: 4px; }
+  .mu-page:has(#mu-connect-card) .mu-page-head h1 { font-size: 20px; margin: 0; line-height: 1.25; }
+  .mu-page:has(#mu-connect-card) .mu-page-head p { font-size: 12px; line-height: 1.35; margin: 2px 0 0; }
+  #mu-connect-card.mu-panel-inner { padding-top: 8px; padding-bottom: 8px; }
+  #mu-connect-card .mu-panel-title { margin-bottom: 4px; }
+  #mu-connect-card .mu-field-label { margin: 4px 0 3px; }
+  #mu-connect-card .mu-phone-input { padding: 8px 10px; }
+  #mu-connect-card .mu-panel-title small { display: none; }
+  #mu-connect-card .mu-code-slot { min-height: 0; margin-top: 6px; padding: 6px 10px; gap: 6px; }
+  #mu-connect-card .mu-code-slot small { margin-top: 2px; line-height: 1.35; }
+  #mu-connect-card .mu-code-value { font-size: 18px; letter-spacing: .08em; }
+  #mu-connect-card :is(input, button) { scroll-margin-top: 76px; scroll-margin-bottom: 72px; }
+  .mu-page:has(#mu-connect-card) .mu-page-head p { display: none; }
+  #mu-connect-card:has(.mu-form-error) .mu-code-slot { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
